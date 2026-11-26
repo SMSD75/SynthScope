@@ -18,6 +18,7 @@ from models.image.effort.preprocess import Cv2SquareResize
 from models.image.ltf.preprocess import LTFViews
 from models.image.mirror.preprocess import MirrorEvalTransform
 from models.image.moejepa.preprocess import VJEPA2ImageTransform
+from models.image.ns_net.preprocess import NSNetViews
 from models.image.probe.preprocess import ProbePad, SlidingPatches
 from models.video.nsg_vd.preprocess import NSGVDFrame
 
@@ -33,7 +34,7 @@ _SIZES = {"resize_short": SHORT_RESIZES, "resize": SQUARE_RESIZES, "center_crop"
 # Name prefixes of steps that resize inside (whole official pipelines, SPAI's cap, aide_five_view*): an eval list holding
 # one has no native-resolution form.
 _RESIZING_STEPS = ("cap_long_side_1024", "effort_cv2_resize_224", "cure_eval", "mirror_eval", "vjepa2_processor",
-                   "aide_five_view", "translate_duplicate", "ltf_views", "nsgvd_frame")
+                   "aide_five_view", "translate_duplicate", "ltf_views", "ns_net_views", "nsgvd_frame")
 
 
 class CNNDetAugment:
@@ -303,6 +304,10 @@ class AIGITransformations:
             return NSGVDFrame(224)
         elif transform_name == "ltf_views":                # LTF: global view + native-res 224 tiles, [1 + tiles, 3, 224, 224]
             return LTFViews()
+        elif transform_name == "ns_net_views":             # NS-Net: BLIP view + Patch-Selection 224 (crc32-seeded shuffle), [2, 3, 384, 384]
+            return NSNetViews()
+        elif transform_name == "ns_net_views_train":       # the same with the global random shuffle and the horizontal flip (PIL in)
+            return NSNetViews(train=True)
         # PROBE (official evaluate_dino.py / evaluate_resnet.py): pad_image to the crop size ('repeat' tiles a small
         # image with copies of itself, 'pad' pastes it on a black square), then the normalized image's non-overlapping
         # patches.
