@@ -1244,7 +1244,7 @@
       "ours_synthscope": "",
       "ours_official": "mAP=99.19 / acc=93.17",
       "status": "official",
-      "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.67 (paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope. The 16 GAN / diffusion columns come from the AIGCDetectBenchmark\u2026"
+      "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.75 (17 columns incl. Deepfake; 97.67 over the 16 AIGCDetect folders; paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope.\u2026"
     },
     {
       "benchmark": "AIGIBench (paper Table IV, 15 of the 25 test subsets)",

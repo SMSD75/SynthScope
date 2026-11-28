@@ -1,11 +1,11 @@
 {
  "bs32_crc32_pil": {
   "protocol": {
-   "data": "/ssdstore/ssalehi/SynthScope/universialfakedetection/test",
+   "data": "<data>/universialfakedetection/test",
    "benchmark": "ufd",
    "select": null,
-   "ckpt": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net.pth",
-   "blip": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net_blip",
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
    "bs": 32,
    "seed_mode": "crc32",
    "blip_proc": "pil",
@@ -87,11 +87,11 @@
  },
  "bs32_global_shuffle_pil": {
   "protocol": {
-   "data": "/ssdstore/ssalehi/SynthScope/universialfakedetection/test",
+   "data": "<data>/universialfakedetection/test",
    "benchmark": "ufd",
    "select": null,
-   "ckpt": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net.pth",
-   "blip": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net_blip",
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
    "bs": 32,
    "seed_mode": "global",
    "blip_proc": "pil",
@@ -173,11 +173,11 @@
  },
  "bs32_crc32_torchvision_blip": {
   "protocol": {
-   "data": "/ssdstore/ssalehi/SynthScope/universialfakedetection/test",
+   "data": "<data>/universialfakedetection/test",
    "benchmark": "ufd",
    "select": null,
-   "ckpt": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net.pth",
-   "blip": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net_blip",
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
    "bs": 32,
    "seed_mode": "crc32",
    "blip_proc": "tv",
@@ -259,11 +259,11 @@
  },
  "bs1_crc32_pil": {
   "protocol": {
-   "data": "/ssdstore/ssalehi/SynthScope/universialfakedetection/test",
+   "data": "<data>/universialfakedetection/test",
    "benchmark": "ufd",
    "select": null,
-   "ckpt": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net.pth",
-   "blip": "/ssdstore/ssalehi/SynthScope/checkpoints/ns_net_blip",
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
    "bs": 1,
    "seed_mode": "crc32",
    "blip_proc": "pil",

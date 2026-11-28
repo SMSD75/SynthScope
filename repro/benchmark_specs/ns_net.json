@@ -35,7 +35,7 @@
    },
    "our_status": "official",
    "our_number": {
-    "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.67 (paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope. The 16 GAN / diffusion columns come from the AIGCDetectBenchmark test folders (the extra sd_xl folder is not a paper column and is excluded; JSON means include it), the Deepfake column from the CNNDetection test set. Tags ns_net_aigcdetect, ns_net_deepfake; compare with repro/ns_net/compare.py (not the tag means)."
+    "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.75 (17 columns incl. Deepfake; 97.67 over the 16 AIGCDetect folders; paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope. The 16 GAN / diffusion columns come from the AIGCDetectBenchmark test folders (the extra sd_xl folder is not a paper column and is excluded; JSON means include it), the Deepfake column from the CNNDetection test set. Tags ns_net_aigcdetect, ns_net_deepfake; compare with repro/ns_net/compare.py (not the tag means)."
    }
   },
   {

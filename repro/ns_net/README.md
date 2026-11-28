@@ -23,7 +23,8 @@ official checkpoint is `ns_net.pth` and the BLIP folder `ns_net_blip/` in `$SYNT
 ```bash
 # benchmarks (SynthScope): one result file per run, from the repository root at commit 91e8d23; the data roots are the
 # `data_root` fields of the result JSONs (ufd: --benchmark ufd; aigcdetect, arforensics and aigibench: --benchmark pergen,
-# aigibench in two halves, 13 + 12 subsets, with --select <subset names>; deepfake: --benchmark forensynths --select deepfake on the CNNDetection test set)
+# aigibench in two halves, 13 + 12 subsets, with --select <subset names>; deepfake: --benchmark forensynths --select deepfake on the CNNDetection
+# test set - this deepfake command is reconstructed from the result JSON (benchmark, one generator), not from a saved command line)
 python benchmark/bench_eval.py --model ns_net --bs 32 --device cuda --per-image --tag ns_net_ufd \
     --out repro/bench_results/ns_net_ufd.json --data <UFD test root> --benchmark ufd
 # the paper's aggregates against the results
