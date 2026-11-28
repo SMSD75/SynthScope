@@ -89,7 +89,7 @@ def patch_entropies(image_np: np.ndarray, chunk: int = ENTROPY_CHUNK) -> np.ndar
 
 def image_seed(image: Image.Image) -> int:
     """The eval shuffle seed: crc32 of the RGB uint8 bytes of the (uncropped) image."""
-    return zlib.crc32(np.ascontiguousarray(np.array(image.convert("RGB"))).tobytes())
+    return zlib.crc32(np.array(image.convert("RGB")).tobytes())
 
 
 class NSNetViews:
@@ -107,8 +107,7 @@ class NSNetViews:
         shuffle (``random.Random(seed)``, or the ``random`` module for the official global state)."""
         image_np = np.array(image)
         patches = cut_patches(image_np)
-        height, width = image_np.shape[0] - image_np.shape[0] % PATCH_SIZE, image_np.shape[1] - image_np.shape[1] % PATCH_SIZE
-        cols = width // PATCH_SIZE
+        cols = (image_np.shape[1] - image_np.shape[1] % PATCH_SIZE) // PATCH_SIZE
         patches = [(patch, (k // cols * PATCH_SIZE, k % cols * PATCH_SIZE)) for k, patch in enumerate(patches)]
 
         half_low = NUM_PATCHES // 2

@@ -27,7 +27,10 @@ ours = {k: v for k, v in model.state_dict().items() if not k.startswith("caption
 res["raw_state_dict"] = {"keys_equal": sorted(ours) == sorted(sd), "n": len(sd),
                          "all_tensors_equal": all(torch.equal(ours[k], sd[k]) for k in sd)}
 model = model.cuda().float().eval()
-merged = {k: v.cpu() for k, v in model.state_dict().items() if not k.startswith("captioner.")}
+# state_dict() returns the LoRA weights unmerged, so the eval-mode (merged) weights are read from the live parameters
+# (like the official eval-mode state dict); buffers come from state_dict().
+live = dict(model.named_parameters())
+merged = {k: live.get(k, v).detach().cpu() for k, v in model.state_dict().items() if not k.startswith("captioner.")}
 om = ref["merged_state_dict"]
 res["merged_state_dict"] = {"keys_equal": sorted(merged) == sorted(om),
                             "n_equal": sum(torch.equal(merged[k], om[k]) for k in om),

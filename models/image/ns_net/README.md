@@ -69,14 +69,14 @@ synthscope detect image.png --model ns_net                                  # on
 
 | choice | reason |
 |---|---|
-| `official/loralib.py` = the NS-Net copy of loralib (`LinearLoRA`, `PlainMultiheadAttentionLoRA`, `apply_lora`), verbatim apart from dropped unused classes | `SynthScopeNSNetModel` keeps the official parameter names (`clip_model.*`, `fc.*`), so the checkpoint loads strictly (`ckpt_kind="official_ns_net"`); attribution and licence status in the header. In `eval()` the LoRA layers merge `B @ A * scaling` into the weight in place, as the official code does. |
+| `official/loralib.py` = the NS-Net copy of loralib (`LinearLoRA`, `PlainMultiheadAttentionLoRA`, `apply_lora`), verbatim apart from dropped unused classes | `SynthScopeNSNetModel` keeps the official parameter names (`clip_model.*`, `fc.*`), so the checkpoint loads strictly (`ckpt_kind="official_ns_net"`); attribution and licence status in the header. In `eval()` the LoRA layers merge `B @ A * scaling` into the weight in place, as the official code does; `SynthScopeNSNetModel.state_dict()` always returns the **unmerged** weights (the live parameters are not touched), so a checkpoint saved after a validation pass in eval mode has the layout of the official release and does not get merged twice on loading. |
 | the BLIP captioner sits under `captioner.` and is declared in `pretrained_prefixes` | it is loaded from its own release, not from the checkpoint; frozen and kept in eval mode, also while the detector trains. Captions are greedy with the model's default generation config (`max_length` 20), decoded with `skip_special_tokens=True`, as `image_to_text.py`. |
-| the transform step `ns_net_views` returns both inputs as one `[2, 3, 384, 384]` tensor | the engine, the benchmarks and the trainer move one tensor per image. View 0 is the BLIP input, view 1 the 224x224 Patch-Selection image in the top-left corner (zeros elsewhere). |
+| the transform step `ns_net_views` returns both inputs as one `[2, 3, 384, 384]` tensor | the engine, the benchmarks and the trainer move one tensor per image. View 0 is the BLIP input, view 1 the 224x224 Patch-Selection image in the top-left corner (zeros elsewhere). The web app's "input size" field reports the tensor's 384x384; the detector itself sees only the 224x224 image, and only BLIP sees 384x384 (the model-input note of the app says so). |
 | the eval **shuffle is seeded per image** with `crc32` of the RGB bytes (`random.Random(seed).shuffle`, the same algorithm as the official `random.shuffle`) | the official shuffle uses the unseeded global RNG, so an official score changes from run to run; a seeded one makes every score repeatable. Training keeps the global `random.shuffle`. |
 | BLIP preprocessing is the **PIL path** (resize 384x384 bicubic, `BlipImageProcessorPil` in transformers 5, the slow `BlipImageProcessor` of transformers 4) | it is what the official code runs; transformers 5's default torchvision `BlipImageProcessor` resizes slightly differently and changes some captions (below). |
 | the engine scores **one image at a time**, so the null space is that of a batch of 1 (the sampled frames of a video are scored as one batch, their captions forming one null space); `bench_eval` and the benchmark scripts use `--bs 32` | a score depends on its batch's other captions (see "Fidelity check"); batch 32 is the official test setting, and batch 1 is what the web app and `synthscope detect` can do. Use `--bs 32` to compare with the paper. |
 | the spectral entropy is computed for all patches at once (the same numpy operations with a leading patch axis) | faster; bit-identical to the per-patch official function (checked in `tests/test_ns_net_smoke.py`). |
-| `compute_loss` is the official objective: 0.2 x BCE with logits + 0.8 x supervised contrastive loss (temperature 0.07) on the projected features; only the LoRA tensors and `fc` train | `networks/trainer.py`. The official code reads precomputed captions; here they are generated from view 0 on the fly (the same greedy BLIP captions). Training transform `ns_net_views_train`: global `random.shuffle`, then `RandomHorizontalFlip` of the stitched image. |
+| `compute_loss` is the official objective: 0.2 x BCE with logits + 0.8 x supervised contrastive loss (temperature 0.07) on the projected features; only the LoRA tensors and `fc` train | `networks/trainer.py`. The official code reads precomputed captions; here they are generated from view 0 on the fly (the same greedy BLIP captions). Training transform `ns_net_views_train`: global `random.shuffle`, then `RandomHorizontalFlip` of the stitched image. Training from the OpenAI CLIP weights needs `ModelConfig.clip_pretrained=true`; the generic SynthScope trainer optimizer (AdamW with weight decay) is not the official recipe (Adam, lr 1e-4, betas 0.9 / 0.999, batch 32, 2 epochs), and no trainer recipe is shipped here. |
 
 ## Fidelity check
 
@@ -114,7 +114,7 @@ acc = (R.Acc + F.Acc)/2 (equal to the pooled accuracy of the official `validate.
 The paper's aggregates: Table I mAcc = mean over 18 columns (R.Acc + 17 F.Acc), Table III Acc = mean of the per-subset acc,
 Table IV Average = mean over Real + 15 F.Acc columns, Table V Acc / AP per subset and mean. Tolerance for "reproduced": 1.0 point
 per cell. Batch size matters little here: on full UFD the official code scores 98.46 / 99.86 acc / AP at batch 32 and 98.47 /
-99.86 at batch 1, so the means do not depend on the batch size (individual logits do, see "Fidelity check").
+99.86 at batch 1, so the means barely depend on the batch size on UFD, as measured (individual logits do, see "Fidelity check").
 
 | Benchmark (paper table) | Metric | Paper | SynthScope_official | SynthScope_train |
 |---|---|---:|---:|:-:|
@@ -201,7 +201,8 @@ Mean Acc (the mean over subsets of (R.Acc + F.Acc)/2): paper 98.5, SynthScope **
 | IP_Adapter | 99.8 | 99.80 (+0.00) | 86.64 |
 | SocialRF | 18.4 | 18.30 (-0.10) | 99.70 |
 | CommunityAI | 8.9 | 9.02 (+0.12) | 100.00 |
-| **Real (mean R.Acc) / Average (Real + 15 F.Acc)** | **88.0 / 87.0** | **87.03** | **88.06** |
+| **Average (Real + 15 F.Acc)** | **87.0** | **87.03** | |
+| **Real (mean R.Acc over the 15 subsets)** | **88.0** | | **88.06** |
 
 **All 25 AIGIBench test subsets against the authors' own `log_test.log` (R.Acc / F.Acc / AP)**
 

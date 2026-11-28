@@ -17,6 +17,8 @@ and the model ``SynthScopeNSNetModel`` (``models/image/ns_net/ns_net.py``) with 
 * the projected features are orthogonal to the batch's text features (the null-space projection),
 * ``eval()`` merges the LoRA weights (same output as the unmerged train-mode math) and ``train()`` restores them, the
   captioner stays in eval mode and frozen,
+* ``state_dict()`` is always unmerged (an eval-mode one equals a train-mode one, the live weights stay merged), and a
+  checkpoint saved in eval mode (as the trainer does after validation) reloads to the same logits, also into a merged model,
 * the real-size model (OpenAI ViT-L/14 architecture, no download) has exactly the official checkpoint's keys and shapes
   outside ``captioner.`` and loads it (skipped when the checkpoint is absent),
 * ``trainer`` and ``engine`` dispatch ``model_type: ns_net`` to the class.
@@ -124,6 +126,8 @@ def test_entropy_bit_identical() -> None:
     assert np.array_equal(patch_entropies(arr, chunk=4), official_entropies(arr))
     assert patch_entropies(np.zeros((10, 50, 3), np.uint8)).shape == (0,)
     assert spectral_entropy(arr[:32, :32]) == official_entropies(arr)[0]
+    if official is not None:                                                    # and the official function itself
+        assert spectral_entropy(arr[:32, :32]) == official.spectral_entropy(arr[:32, :32])
     print(f"    equal on {len(SIZES) * 3} images + dark / flat / chunked edge cases")
 
 
@@ -353,9 +357,12 @@ def test_lora_merge() -> None:
     with torch.no_grad():
         unmerged = model.forward_features(pixels, CAPTIONS)["label"]
     model.eval()
-    merged_sd = model.state_dict()
     q = "clip_model.visual.transformer.resblocks.0.attn.q_proj.weight"
-    assert not torch.equal(merged_sd[q], base[q])                              # the weight now holds B @ A * scaling
+    live = model.clip_model.visual.transformer.resblocks[0].attn.q_proj.weight
+    assert not torch.equal(live, base[q])                                      # the live weight now holds B @ A * scaling
+    merged_sd = model.state_dict()
+    assert torch.allclose(merged_sd[q], base[q], atol=1e-6)                    # but the state dict is unmerged
+    assert not torch.equal(live, merged_sd[q])                                 # and the live parameter was not touched
     assert torch.equal(merged_sd[q.replace("weight", "w_lora_B")], base[q.replace("weight", "w_lora_B")])
     with torch.no_grad():
         merged = model.forward_features(pixels, CAPTIONS)["label"]
@@ -367,6 +374,46 @@ def test_lora_merge() -> None:
     for k, v in model.state_dict().items():
         assert torch.allclose(v, base[k], atol=1e-6), k
     model.to("cpu").float().eval()                                             # what the engine does after loading
+    print("    ok")
+
+
+def test_state_dict_roundtrip() -> None:
+    print("[10b] state_dict() is unmerged: a checkpoint saved in eval mode reloads to the same logits ...")
+    torch.manual_seed(3)
+    model = SynthScopeNSNetModel(model_config())
+    randomize_lora(model)
+    with torch.no_grad():
+        for p in model.fc.parameters():
+            p.normal_(0, 0.5)
+    pixels = torch.randn(4, 3, 224, 224)
+    model.train()
+    train_sd = {k: v.clone() for k, v in model.state_dict().items()}
+    model.eval()                                                               # the trainer saves right after val()
+    saved = {k: v.clone() for k, v in model.state_dict().items()}
+    assert set(saved) == set(train_sd)
+    assert all(torch.allclose(saved[k], train_sd[k], atol=1e-6) for k in saved)           # eval == train state dict
+    q_live = model.clip_model.visual.transformer.resblocks[0].attn.q_proj.weight
+    assert not torch.allclose(q_live, train_sd["clip_model.visual.transformer.resblocks.0.attn.q_proj.weight"], atol=1e-4)
+    with torch.no_grad():
+        want = model.forward_features(pixels, CAPTIONS)["label"]
+    # engine path: build in train mode, load, eval
+    rebuilt = SynthScopeNSNetModel(model_config())
+    rebuilt.load_state_dict(saved, strict=False)
+    rebuilt.eval()
+    with torch.no_grad():
+        got = rebuilt.forward_features(pixels, CAPTIONS)["label"]
+    assert torch.allclose(got, want, atol=1e-5), (got - want).abs().max()
+    assert torch.allclose(rebuilt.clip_model.visual.transformer.resblocks[0].attn.q_proj.weight, q_live, atol=1e-6)   # merged once, not W + 2BA
+    # loading unmerged weights into a model that is currently merged keeps the live weights consistent
+    other = SynthScopeNSNetModel(model_config())
+    randomize_lora(other)
+    other.eval()
+    other.load_state_dict(saved, strict=False)
+    with torch.no_grad():
+        got = other.forward_features(pixels, CAPTIONS)["label"]
+    assert torch.allclose(got, want, atol=1e-5), (got - want).abs().max()
+    other.train()                                                              # train() restores the unmerged weights
+    assert all(torch.allclose(v, train_sd[k], atol=1e-6) for k, v in other.state_dict().items() if k in train_sd)
     print("    ok")
 
 
@@ -408,6 +455,7 @@ if __name__ == "__main__":
     test_supcon_loss()
     test_null_space()
     test_lora_merge()
+    test_state_dict_roundtrip()
     test_official_checkpoint_layout()
     test_dispatch()
     print("NS-Net smoke test passed")

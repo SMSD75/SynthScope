@@ -25,7 +25,9 @@ Input contract: ``forward`` takes the tensor of the ``ns_net_views`` transform s
 The null space is built batch-wise from the text embeddings of the images scored together (paper Sec. III-B; the official
 test batch is 32), so a score depends on the other captions in its batch. ``forward_features`` is the official
 ``CLIPModel.forward`` unchanged. In ``eval()`` the LoRA layers merge ``B @ A * scaling`` into the weights in place and
-``train()`` subtracts it again (``official/loralib.py``), so a state dict saved in eval mode holds merged weights.
+``train()`` subtracts it again (``official/loralib.py``). ``state_dict()`` always returns the UNMERGED weights (the form of the
+official release; the live parameters are not touched), so a checkpoint saved after a validation pass in eval mode loads like
+any other, and ``load_state_dict`` takes unmerged weights also into a model that is currently merged.
 
 Training: ``compute_loss`` is the official objective (``networks/trainer.py``): 0.2 x BCE with logits + 0.8 x a supervised
 contrastive loss (temperature 0.07) on the projected features, with only the LoRA tensors and the head trainable. The official
@@ -41,7 +43,7 @@ from clip.model import CLIP
 from omegaconf import DictConfig, OmegaConf
 from transformers import AutoTokenizer, BertTokenizer, BlipConfig, BlipForConditionalGeneration
 
-from .official.loralib import apply_lora, mark_only_lora_as_trainable
+from .official.loralib import LoRALayer, apply_lora, mark_only_lora_as_trainable
 
 # OpenAI CLIP ViT-L/14 (the official ``--backbone ViT-L/14``), for building it without the download.
 CLIP_VITL14 = dict(embed_dim=768, image_resolution=224, vision_layers=24, vision_width=1024, vision_patch_size=14,
@@ -137,6 +139,40 @@ class SynthScopeNSNetModel(nn.Module):
         super().train(mode)
         self.captioner.eval()          # frozen: no dropout, whatever the detector's mode
         return self
+
+    def lora_layers(self, merged: bool | None = None):
+        """``(name, layer)`` of the vendored LoRA layers, only those whose ``merged`` flag equals ``merged`` if given."""
+        return [(n, m) for n, m in self.named_modules()
+                if isinstance(m, LoRALayer) and (merged is None or m.merged == merged)]
+
+    def state_dict(self, *args, **kwargs):
+        """``nn.Module.state_dict`` with the LoRA weights unmerged: for a layer that is merged (eval mode) the weight
+        entry is ``weight - B @ A * scaling`` (a detached copy, what ``train()`` would restore; the live parameter keeps
+        its merged value), so eval-mode and train-mode state dicts agree and the official ``model_epoch_best.pth``
+        layout is kept."""
+        state = super().state_dict(*args, **kwargs)
+        prefix = kwargs.get("prefix", args[1] if len(args) > 1 else "")
+        with torch.no_grad():
+            for name, layer in self.lora_layers(merged=True):
+                for param_name in layer.params_with_lora:
+                    key = f"{prefix}{name}.{param_name}"
+                    state[key] = state[key].detach().clone() - layer.merge_BA(param_name).detach() * layer.scaling
+        return state
+
+    def load_state_dict(self, state_dict, strict: bool = True, assign: bool = False):
+        """``nn.Module.load_state_dict`` for unmerged weights (the official release, ``state_dict()``): a layer that is
+        currently merged is unmerged first and merged again with the loaded A and B, so the live weights stay
+        consistent with the ``merged`` flag. In train mode (how the engine loads) this is plain ``load_state_dict``."""
+        merged = self.lora_layers(merged=True)
+        with torch.no_grad():
+            for _, layer in merged:
+                layer.sub_lora_data()
+        try:
+            return super().load_state_dict(state_dict, strict=strict, assign=assign)
+        finally:
+            with torch.no_grad():
+                for _, layer in merged:
+                    layer.add_lora_data()
 
     @torch.no_grad()
     def caption(self, blip_pixels: torch.Tensor) -> list[str]:
