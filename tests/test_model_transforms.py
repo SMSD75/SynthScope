@@ -65,7 +65,7 @@ EXPECTED_SHAPES = {
     "effort_ufd": (3, 224, 224), "fat_former": (3, 224, 224), "ltf": (3, 3, 224, 224),
     "mirror": (3, 224, 224), "moejepa": (3, 256, 256), "npr": (3, 256, 256), "omniaid": (3, 336, 336),
     "omniaid_genimage": (3, 336, 336), "omniaid_v1": (3, 336, 336), "pgc": (3, 224, 224),
-    "probe": (1, 3, 336, 336), "probe_resnet": (1, 3, 224, 224), "safe": (3, 256, 256),
+    "probe": (1, 3, 336, 336), "probe_resnet": (1, 3, 224, 224), "remot": (3, 336, 336), "safe": (3, 256, 256),
     "spai": (3, 200, 300), "vib_net": (3, 224, 224), "vib_net_official": (3, 224, 224), "vina": (3, 256, 256),
 }
 # The official eval code as torchvision pipelines (PIL in).

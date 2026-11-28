@@ -555,6 +555,19 @@ _add(ModelSpec(
     notes=_VINA_NOTES + "Videos: the official protocol - ffmpeg writes the clip as JPEG frames at 2 fps and the "
                         "central frame is scored with the image preprocessing (needs ffmpeg).",
 ))
+_add(ModelSpec(
+    key="remot", name="ReMoT", paper="Guo et al., arXiv 2611.34719",
+    modality="image", predict_kind="ce", checkpoint="remot.pth", ckpt_kind="official_remot", weights="official",
+    # remot.pth = the official remot-vitl16.pth unchanged (HF Yunncheng/ReMoT); it holds the frozen DINOv3 ViT-L/16 and
+    # the readout in the official shared layout (one backbone slot, one stored fusion query), so the gated DINOv3
+    # weights are not needed. Strict load, no remap (the engine takes raw["model"]).
+    overrides=["model@ModelConfig=image/remot"],
+    transform=model_transform("image/remot"),   # official eval: Resize(336, bicubic), crop 336, ToTensor (no norm)
+    notes="A frozen DINOv3 ViT-L/16 reads aligned RGB and wavelet (DWT) views of the image with staged joint "
+          "attention; two fusion queries read both streams and a linear head gives the verdict, so only 3,074 "
+          "parameters are trained (on GenImage SD v1.4). Short side resized to 336 (bicubic), center crop 336. Uses "
+          "the OFFICIAL checkpoint (DINOv3 License; not in the zoo or on the Space).",
+))
 # WaveRep: two released checkpoints. The demo README says G1 is trained on "a single generator" and G4 on "four generators"
 # (the demo's default); we infer the paper's Pyramid Flow detector (Tables 1-2) and its Table 5 set (+ CogVideoX 1.5,
 # Allegro, Open-Sora Plan).

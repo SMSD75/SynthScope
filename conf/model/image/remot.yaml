@@ -1,0 +1,24 @@
+defaults:
+  - /model/default
+  - _self_
+
+# ReMoT (arXiv 2611.34719): a frozen DINOv3 ViT-L/16 reads aligned RGB and wavelet (DWT) views with staged joint
+# attention; fusion queries read both streams and a linear head gives two logits, P(fake) = softmax[:, 1]. Only the
+# fusion query and its head are trained (3,074 parameters). The official remot-vitl16.pth (HF Yunncheng/ReMoT) holds
+# the frozen backbone and the readout and loads strictly as remot.pth, no remap.
+model_type: remot
+backbone_name: dinov3_vitl16
+img_size: 336                 # the official --img_size (checkpoint args.img_size)
+dinov3_path: null             # null: random init (remot.pth has the weights); a local HF DINOv3 ViT-L/16 directory
+                              # (config.json + weights): the official training initialisation (set it to train)
+arch_overrides: {}            # other ReMoT constructor fields (embed_dim, depth, ...; the smoke test's tiny model)
+cls_weight_fake: 1.5          # CrossEntropyLoss class weights [1, cls_weight_fake] (official configs/remot.yaml)
+
+# Test-time preprocessing (official data/augmentations.py + data/datasets.py, is_train=False): Resize(336, bicubic) on
+# the short side, CenterCrop(336), ToTensor (to_dtype on a PIL image is ToTensor, bit for bit; no to_image, whose
+# ToDtype path differs from ToTensor's division by 1 ulp). The ImageNet normalization (RGB view) and the DWT view are
+# computed in the model's forward.
+eval_transform_list: [resize_short_336_bicubic, center_crop_336, to_dtype]
+# The official training transform: RandomResizedCrop(336, scale (0.8, 1), bicubic), RandomHorizontalFlip, ToTensor,
+# then TensorPerturbations (kornia blur / JPEG / noise and a random resize round trip on the [0, 1] tensor).
+train_transform_list: [random_resized_crop_336_bicubic, random_horizontal_flip, to_dtype, remot_perturb]
