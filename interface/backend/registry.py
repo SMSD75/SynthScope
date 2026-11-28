@@ -539,11 +539,12 @@ _add(ModelSpec(
     overrides=["model@ModelConfig=image/ns_net"],
     aux_files={"ModelConfig.blip_path": "ns_net_blip"},
     transform=model_transform("image/ns_net"),   # official eval: BLIP view + Patch-Selection 224 image, [2, 3, 384, 384]
-    notes="CLIP ViT-L/14 + LoRA on a 224 image of the 49 lowest- and highest-entropy 32x32 patches; its features are "
+    notes="CLIP ViT-L/14 + LoRA on a 224 image of the 24 lowest- and 25 highest-entropy 32x32 patches; its features are "
           "projected onto the null space of the CLIP text embeddings of the BLIP captions, then a linear head. Uses the "
           "OFFICIAL checkpoint (licence unclear: not in the zoo or on the Space). The null space is built from the whole "
           "batch of captions, so a score depends on the other images scored with it: the engine scores one image at a "
-          "time (a batch of 1), the benchmarks use batch 32 like the official test.",
+          "time (a batch of 1) and the sampled frames of a video as one batch, the benchmarks use batch 32 like the "
+          "official test.",
 ))
 # VINA: one model for images and videos. `vina` scores images (and, like every image detector, sampled frames of a video
 # with the mean P(fake)); `vina_video` is the official video protocol, so the paper's video benchmarks run through it.

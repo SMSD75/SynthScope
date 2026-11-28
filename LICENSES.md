@@ -65,7 +65,7 @@ third-party components, and every **pretrained checkpoint / backbone** SynthScop
 
 | Backbone | Used by | License |
 | --- | --- | --- |
-| OpenAI CLIP (ViT-L/14) | `clip`, `fat_former`, `d3`, `d3qe`, `ltf`, `ns_net` (its weights are inside the NS-Net checkpoint; the OpenAI download is only needed for training) (the pinned `backbones/ViT-L-14.pt` of HF `MuskAI/LTF-v3.3`, the same file) | MIT (verify) |
+| OpenAI CLIP (ViT-L/14) | `clip`, `fat_former`, `d3`, `d3qe`, `ltf` (the pinned `backbones/ViT-L-14.pt` of HF `MuskAI/LTF-v3.3`, the same file), `ns_net` (its weights are inside the NS-Net checkpoint; the OpenAI download is only needed for training) | MIT (verify) |
 | OpenAI CLIP ViT-L/14@336 (HF `openai/clip-vit-large-patch14-336`) | `omniaid`, `omniaid_v1`, `omniaid_genimage` | MIT |
 | OpenCLIP (ConvNeXt-XXL, LAION) | `aide` | code MIT; weights per LAION / model card (verify) |
 | DINOv2 (ViT-L/14, ViT-S/14) | `dinov2`, `adapted_dino`, `restrav`, `dda` | Apache-2.0 (verify) |

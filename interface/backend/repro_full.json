@@ -1225,6 +1225,48 @@
       "note": "n/a \u2014 83.47 mAP / 79.13 acc \u2248 paper acc 80.1."
     }
   ],
+  "ns_net": [
+    {
+      "benchmark": "UniversalFakeDetect (paper Table III, 8 diffusion / guided subsets)",
+      "metric": "mean over the 8 subsets of accuracy (R.Acc + F.Acc)/2 at 0.5, and of AP; 1000 real + 1000 fake per subset",
+      "paper": "acc=98.5 / map=99.9",
+      "ours": "mAP=99.86 / acc=98.46 / AUROC=99.81 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=99.86 / acc=98.46 / AUROC=99.81",
+      "status": "official",
+      "note": "98.46 acc / 99.86 AP / 99.81 AUROC; R.Acc 99.90, F.Acc 97.03 (paper 99.9 / 97.0 / 98.5 / 99.9); every one of the 8 subsets within 0.3 (F.Acc diff: guided +0.10, glide_50_27 +0.20, glide_100_10 -0.20, glide_100_27 -0.30, LDM / DALL-E +0.00). The official code (crc32 shuffle, PIL BLIP, batch 32) gives the same per-image probabilities as SynthScope on the whole set (max |diff| 0.0 over 16,000\u2026"
+    },
+    {
+      "benchmark": "AIGCDetectBenchmark (paper Tables I/II, 17 columns incl. Deepfake)",
+      "metric": "Table I mAcc = mean over 18 columns (R.Acc + 17 F.Acc); Table II mAP = mean AP over the 17 columns; threshold 0.5",
+      "paper": "acc=93.2 / map=99.2",
+      "ours": "mAP=99.19 / acc=93.17 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=99.19 / acc=93.17",
+      "status": "official",
+      "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.67 (paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope. The 16 GAN / diffusion columns come from the AIGCDetectBenchmark\u2026"
+    },
+    {
+      "benchmark": "AIGIBench (paper Table IV, 15 of the 25 test subsets)",
+      "metric": "Table IV Average = mean over Real + 15 F.Acc columns; threshold 0.5",
+      "paper": "acc=87.0",
+      "ours": "acc=87.03 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "acc=87.03",
+      "status": "official",
+      "note": "87.03 Average (paper 87.0), Real 88.06 (88.0); every F.Acc within 0.6 (Infinite_ID +0.58, GLIDE +0.42). All 25 test subsets vs the authors' log_test.log: mean R.Acc / F.Acc / AP 88.27 / 66.53 / 83.04 vs 88.3 / 66.6 / 83.0. The benchmark was scored in two halves by --select (13 + 12 subsets, tags ns_net_aigibench_a, ns_net_aigibench_b) and is reported as one of 25 subsets."
+    },
+    {
+      "benchmark": "ARForensics (paper Table V, 7 subsets)",
+      "metric": "mean over the 7 subsets of accuracy (R.Acc + F.Acc)/2 at 0.5, and of AP",
+      "paper": "acc=98.3 / map=99.7",
+      "ours": "mAP=99.68 / acc=98.33 / AUROC=99.54 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=99.68 / acc=98.33 / AUROC=99.54",
+      "status": "official",
+      "note": "98.33 acc / 99.68 AP / 99.54 AUROC (paper 98.3 / 99.7); every subset within 0.2 of the paper (Open_MAGVIT2 91.36 vs 91.2, VAR 98.20 vs 98.1, Switti 99.79 vs 99.9, LlamaGen 99.20 vs 99.2). Tag ns_net_arforensics."
+    }
+  ],
   "nsg_vd": [
     {
       "benchmark": "GenVideo-Val, released-CSV protocol (500 per generator; Sora 51 + 56) vs the released CSV (not the paper)",
