@@ -1,0 +1,925 @@
+{
+ "tolerance_points": 1.0,
+ "tables": {
+  "table3_ufd": {
+   "guided": {
+    "f_acc": {
+     "paper": 85.3,
+     "synthscope": 85.4,
+     "delta": 0.10000000000000853,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.4,
+     "synthscope": 99.38,
+     "delta": -0.020000000000010232,
+     "within_tol": true
+    }
+   },
+   "glide_50_27": {
+    "f_acc": {
+     "paper": 96.7,
+     "synthscope": 96.9,
+     "delta": 0.20000000000000284,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.9,
+     "synthscope": 99.82,
+     "delta": -0.0800000000000125,
+     "within_tol": true
+    }
+   },
+   "glide_100_10": {
+    "f_acc": {
+     "paper": 98.0,
+     "synthscope": 97.8,
+     "delta": -0.20000000000000284,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.9,
+     "synthscope": 99.91,
+     "delta": 0.009999999999990905,
+     "within_tol": true
+    }
+   },
+   "glide_100_27": {
+    "f_acc": {
+     "paper": 96.4,
+     "synthscope": 96.1,
+     "delta": -0.30000000000001137,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.8,
+     "synthscope": 99.79,
+     "delta": -0.009999999999990905,
+     "within_tol": true
+    }
+   },
+   "ldm_100": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "ldm_200": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "ldm_200_cfg": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "dalle": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "mean": {
+    "r_acc": {
+     "paper": 99.9,
+     "synthscope": 99.89999999999999,
+     "delta": -1.4210854715202004e-14,
+     "within_tol": true
+    },
+    "f_acc": {
+     "paper": 97.0,
+     "synthscope": 97.025,
+     "delta": 0.025000000000005684,
+     "within_tol": true
+    },
+    "acc": {
+     "paper": 98.5,
+     "synthscope": 98.4625,
+     "delta": -0.037499999999994316,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.9,
+     "synthscope": 99.86250000000001,
+     "delta": -0.037499999999994316,
+     "within_tol": true
+    }
+   }
+  },
+  "tables1_2_aigcdetect": {
+   "progan": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 99.9,
+     "delta": -0.09999999999999432,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "cyclegan": {
+    "f_acc": {
+     "paper": 99.9,
+     "synthscope": 100.0,
+     "delta": 0.09999999999999432,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.98,
+     "delta": -0.01999999999999602,
+     "within_tol": true
+    }
+   },
+   "biggan": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 99.9,
+     "delta": -0.09999999999999432,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.7,
+     "synthscope": 99.7,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "stylegan": {
+    "f_acc": {
+     "paper": 95.7,
+     "synthscope": 95.64,
+     "delta": -0.060000000000002274,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.8,
+     "synthscope": 99.74,
+     "delta": -0.060000000000002274,
+     "within_tol": true
+    }
+   },
+   "stylegan2": {
+    "f_acc": {
+     "paper": 98.6,
+     "synthscope": 98.64,
+     "delta": 0.04000000000000625,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.9,
+     "synthscope": 99.9,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "gaugan": {
+    "f_acc": {
+     "paper": 98.5,
+     "synthscope": 98.06,
+     "delta": -0.4399999999999977,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 97.0,
+     "synthscope": 96.56,
+     "delta": -0.4399999999999977,
+     "within_tol": true
+    }
+   },
+   "stargan": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "whichfaceisreal": {
+    "f_acc": {
+     "paper": 68.9,
+     "synthscope": 69.0,
+     "delta": 0.09999999999999432,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.5,
+     "synthscope": 99.28,
+     "delta": -0.21999999999999886,
+     "within_tol": true
+    }
+   },
+   "deepfake": {
+    "f_acc": {
+     "paper": 60.6,
+     "synthscope": 61.27,
+     "delta": 0.6700000000000017,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 95.2,
+     "synthscope": 96.13,
+     "delta": 0.9299999999999926,
+     "within_tol": true
+    }
+   },
+   "stable_diffusion_v_1_4": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "stable_diffusion_v_1_5": {
+    "f_acc": {
+     "paper": 99.9,
+     "synthscope": 99.89,
+     "delta": -0.010000000000005116,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.98,
+     "delta": -0.01999999999999602,
+     "within_tol": true
+    }
+   },
+   "ADM": {
+    "f_acc": {
+     "paper": 85.3,
+     "synthscope": 84.85,
+     "delta": -0.45000000000000284,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 98.04,
+     "delta": -1.9599999999999937,
+     "within_tol": false
+    }
+   },
+   "Glide": {
+    "f_acc": {
+     "paper": 97.2,
+     "synthscope": 97.23,
+     "delta": 0.030000000000001137,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.8,
+     "synthscope": 99.82,
+     "delta": 0.01999999999999602,
+     "within_tol": true
+    }
+   },
+   "Midjourney": {
+    "f_acc": {
+     "paper": 77.4,
+     "synthscope": 76.57,
+     "delta": -0.8300000000000125,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 97.0,
+     "synthscope": 97.14,
+     "delta": 0.14000000000000057,
+     "within_tol": true
+    }
+   },
+   "wukong": {
+    "f_acc": {
+     "paper": 100.0,
+     "synthscope": 99.88,
+     "delta": -0.12000000000000455,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "VQDM": {
+    "f_acc": {
+     "paper": 98.9,
+     "synthscope": 99.08,
+     "delta": 0.1799999999999926,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.97,
+     "delta": -0.030000000000001137,
+     "within_tol": true
+    }
+   },
+   "DALLE2": {
+    "f_acc": {
+     "paper": 98.8,
+     "synthscope": 99.4,
+     "delta": 0.6000000000000085,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.97,
+     "delta": -0.030000000000001137,
+     "within_tol": true
+    }
+   },
+   "mean": {
+    "r_acc": {
+     "paper": 97.7,
+     "synthscope": 97.75352941176473,
+     "delta": 0.05352941176472825,
+     "within_tol": true
+    },
+    "macc_18col": {
+     "paper": 93.2,
+     "synthscope": 93.17019607843137,
+     "delta": -0.029803921568628766,
+     "within_tol": true
+    },
+    "map": {
+     "paper": 99.2,
+     "synthscope": 99.18882352941176,
+     "delta": -0.01117647058823934,
+     "within_tol": true
+    }
+   }
+  },
+  "table4_aigibench": {
+   "R3GAN": {
+    "paper": 98.5,
+    "synthscope": 98.38,
+    "delta": -0.12000000000000455,
+    "within_tol": true
+   },
+   "StyleGAN3": {
+    "paper": 99.6,
+    "synthscope": 99.69,
+    "delta": 0.09000000000000341,
+    "within_tol": true
+   },
+   "StyleGAN-XL": {
+    "paper": 99.3,
+    "synthscope": 99.22,
+    "delta": -0.0799999999999983,
+    "within_tol": true
+   },
+   "StyleSwim": {
+    "paper": 99.8,
+    "synthscope": 99.87,
+    "delta": 0.07000000000000739,
+    "within_tol": true
+   },
+   "FLUX1-dev": {
+    "paper": 96.2,
+    "synthscope": 96.2,
+    "delta": 0.0,
+    "within_tol": true
+   },
+   "Midjourney": {
+    "paper": 94.8,
+    "synthscope": 94.83,
+    "delta": 0.030000000000001137,
+    "within_tol": true
+   },
+   "GLIDE": {
+    "paper": 96.6,
+    "synthscope": 97.02,
+    "delta": 0.4200000000000017,
+    "within_tol": true
+   },
+   "Imagen3": {
+    "paper": 99.5,
+    "synthscope": 99.56,
+    "delta": 0.060000000000002274,
+    "within_tol": true
+   },
+   "SD3": {
+    "paper": 99.9,
+    "synthscope": 99.87,
+    "delta": -0.030000000000001137,
+    "within_tol": true
+   },
+   "SDXL": {
+    "paper": 99.9,
+    "synthscope": 99.87,
+    "delta": -0.030000000000001137,
+    "within_tol": true
+   },
+   "BLIP": {
+    "paper": 100.0,
+    "synthscope": 100.0,
+    "delta": 0.0,
+    "within_tol": true
+   },
+   "Infinite_ID": {
+    "paper": 92.2,
+    "synthscope": 92.78,
+    "delta": 0.5799999999999983,
+    "within_tol": true
+   },
+   "IP_Adapter": {
+    "paper": 99.8,
+    "synthscope": 99.8,
+    "delta": 0.0,
+    "within_tol": true
+   },
+   "SocialRF": {
+    "paper": 18.4,
+    "synthscope": 18.3,
+    "delta": -0.09999999999999787,
+    "within_tol": true
+   },
+   "CommunityAI": {
+    "paper": 8.9,
+    "synthscope": 9.02,
+    "delta": 0.11999999999999922,
+    "within_tol": true
+   },
+   "real": {
+    "paper": 88.0,
+    "synthscope": 88.05933333333336,
+    "delta": 0.05933333333335611,
+    "within_tol": true
+   },
+   "average_16col": {
+    "paper": 87.0,
+    "synthscope": 87.02933333333333,
+    "delta": 0.02933333333332655,
+    "within_tol": true
+   }
+  },
+  "aigibench_vs_official_log": {
+   "SD3": {
+    "log": [
+     89.1,
+     99.9,
+     98.9
+    ],
+    "synthscope": [
+     88.44,
+     99.87,
+     98.64
+    ]
+   },
+   "R3GAN": {
+    "log": [
+     87.0,
+     98.5,
+     91.3
+    ],
+    "synthscope": [
+     87.44,
+     98.38,
+     92.89
+    ]
+   },
+   "SocialRF": {
+    "log": [
+     99.6,
+     18.4,
+     74.6
+    ],
+    "synthscope": [
+     99.7,
+     18.3,
+     72.85
+    ]
+   },
+   "BLIP": {
+    "log": [
+     98.4,
+     100.0,
+     100.0
+    ],
+    "synthscope": [
+     98.4,
+     100.0,
+     99.97
+    ]
+   },
+   "CommunityAI": {
+    "log": [
+     100.0,
+     8.9,
+     54.0
+    ],
+    "synthscope": [
+     100.0,
+     9.02,
+     54.78
+    ]
+   },
+   "GLIDE": {
+    "log": [
+     90.3,
+     96.6,
+     96.1
+    ],
+    "synthscope": [
+     90.09,
+     97.02,
+     96.31
+    ]
+   },
+   "E4S": {
+    "log": [
+     78.7,
+     4.4,
+     49.4
+    ],
+    "synthscope": [
+     78.36,
+     4.36,
+     48.86
+    ]
+   },
+   "Imagen3": {
+    "log": [
+     86.0,
+     99.5,
+     95.9
+    ],
+    "synthscope": [
+     85.96,
+     99.56,
+     96.61
+    ]
+   },
+   "InSwap": {
+    "log": [
+     90.7,
+     16.9,
+     67.5
+    ],
+    "synthscope": [
+     90.84,
+     17.18,
+     66.95
+    ]
+   },
+   "FaceSwap": {
+    "log": [
+     90.3,
+     11.1,
+     62.5
+    ],
+    "synthscope": [
+     90.16,
+     11.18,
+     62.37
+    ]
+   },
+   "Infinite_ID": {
+    "log": [
+     87.8,
+     92.2,
+     91.8
+    ],
+    "synthscope": [
+     87.58,
+     92.78,
+     91.99
+    ]
+   },
+   "ProGAN": {
+    "log": [
+     100.0,
+     100.0,
+     100.0
+    ],
+    "synthscope": [
+     100.0,
+     99.9,
+     100.0
+    ]
+   },
+   "FLUX1-dev": {
+    "log": [
+     85.7,
+     96.2,
+     94.1
+    ],
+    "synthscope": [
+     85.78,
+     96.2,
+     94.99
+    ]
+   },
+   "StyleSwim": {
+    "log": [
+     85.8,
+     99.8,
+     97.8
+    ],
+    "synthscope": [
+     85.69,
+     99.87,
+     97.27
+    ]
+   },
+   "SDXL": {
+    "log": [
+     88.4,
+     99.9,
+     98.2
+    ],
+    "synthscope": [
+     88.44,
+     99.87,
+     98.16
+    ]
+   },
+   "SimSwap": {
+    "log": [
+     90.5,
+     21.7,
+     69.5
+    ],
+    "synthscope": [
+     90.38,
+     21.38,
+     69.48
+    ]
+   },
+   "IP_Adapter": {
+    "log": [
+     86.6,
+     99.8,
+     96.2
+    ],
+    "synthscope": [
+     86.64,
+     99.8,
+     97.08
+    ]
+   },
+   "DALLE-3": {
+    "log": [
+     86.2,
+     0.1,
+     42.2
+    ],
+    "synthscope": [
+     86.26,
+     0.03,
+     41.67
+    ]
+   },
+   "StyleGAN-XL": {
+    "log": [
+     85.7,
+     99.3,
+     96.1
+    ],
+    "synthscope": [
+     85.76,
+     99.22,
+     96.67
+    ]
+   },
+   "WFIR": {
+    "log": [
+     100.0,
+     69.3,
+     99.4
+    ],
+    "synthscope": [
+     100.0,
+     69.0,
+     99.28
+    ]
+   },
+   "StyleGAN3": {
+    "log": [
+     86.9,
+     99.6,
+     99.4
+    ],
+    "synthscope": [
+     86.84,
+     99.69,
+     99.32
+    ]
+   },
+   "PhotoMaker": {
+    "log": [
+     86.3,
+     41.9,
+     67.8
+    ],
+    "synthscope": [
+     85.98,
+     41.98,
+     68.06
+    ]
+   },
+   "Midjourney": {
+    "log": [
+     64.4,
+     94.8,
+     90.0
+    ],
+    "synthscope": [
+     64.13,
+     94.83,
+     89.84
+    ]
+   },
+   "BlendFace": {
+    "log": [
+     77.3,
+     16.2,
+     54.4
+    ],
+    "synthscope": [
+     77.22,
+     14.82,
+     54.2
+    ]
+   },
+   "InstantID": {
+    "log": [
+     86.9,
+     78.9,
+     87.7
+    ],
+    "synthscope": [
+     86.6,
+     79.11,
+     87.77
+    ]
+   }
+  },
+  "table5_arforensics": {
+   "LlamaGen": {
+    "acc": {
+     "paper": 99.2,
+     "synthscope": 99.2,
+     "delta": 0.0,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.9,
+     "synthscope": 99.92,
+     "delta": 0.01999999999999602,
+     "within_tol": true
+    }
+   },
+   "Janus_Pro": {
+    "acc": {
+     "paper": 99.9,
+     "synthscope": 99.95,
+     "delta": 0.04999999999999716,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.99,
+     "delta": -0.010000000000005116,
+     "within_tol": true
+    }
+   },
+   "VAR": {
+    "acc": {
+     "paper": 98.1,
+     "synthscope": 98.2,
+     "delta": 0.10000000000000853,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.8,
+     "synthscope": 99.86,
+     "delta": 0.060000000000002274,
+     "within_tol": true
+    }
+   },
+   "Infinity": {
+    "acc": {
+     "paper": 100.0,
+     "synthscope": 99.98,
+     "delta": -0.01999999999999602,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "Open_MAGVIT2": {
+    "acc": {
+     "paper": 91.2,
+     "synthscope": 91.36,
+     "delta": 0.1599999999999966,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 98.0,
+     "synthscope": 98.01,
+     "delta": 0.010000000000005116,
+     "within_tol": true
+    }
+   },
+   "Switti": {
+    "acc": {
+     "paper": 99.9,
+     "synthscope": 99.79,
+     "delta": -0.10999999999999943,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 99.98,
+     "delta": -0.01999999999999602,
+     "within_tol": true
+    }
+   },
+   "RAR": {
+    "acc": {
+     "paper": 99.9,
+     "synthscope": 99.86,
+     "delta": -0.04000000000000625,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 100.0,
+     "synthscope": 100.0,
+     "delta": 0.0,
+     "within_tol": true
+    }
+   },
+   "mean": {
+    "acc": {
+     "paper": 98.3,
+     "synthscope": 98.33428571428571,
+     "delta": 0.034285714285715585,
+     "within_tol": true
+    },
+    "ap": {
+     "paper": 99.7,
+     "synthscope": 99.67999999999999,
+     "delta": -0.020000000000010232,
+     "within_tol": true
+    }
+   }
+  }
+ }
+}

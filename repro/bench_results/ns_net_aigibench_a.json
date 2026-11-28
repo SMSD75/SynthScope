@@ -1,0 +1,112 @@
+{
+ "tag": "ns_net_aigibench_a",
+ "model": "ns_net",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/AIGIBench/test",
+ "jpeg_fakes": null,
+ "n_generators": 13,
+ "means": {
+  "acc": 71.73,
+  "map": 76.43,
+  "mauroc": 79.39
+ },
+ "per_generator": {
+  "BLIP": {
+   "ap": 99.97,
+   "auroc": 99.98,
+   "real_acc": 98.4,
+   "fake_acc": 100.0,
+   "acc": 99.2
+  },
+  "BlendFace": {
+   "ap": 54.2,
+   "auroc": 65.6,
+   "real_acc": 77.22,
+   "fake_acc": 14.82,
+   "acc": 46.02
+  },
+  "CommunityAI": {
+   "ap": 54.78,
+   "auroc": 48.69,
+   "real_acc": 100.0,
+   "fake_acc": 9.02,
+   "acc": 54.51
+  },
+  "DALLE-3": {
+   "ap": 41.67,
+   "auroc": 42.32,
+   "real_acc": 86.26,
+   "fake_acc": 0.03,
+   "acc": 43.14
+  },
+  "E4S": {
+   "ap": 48.86,
+   "auroc": 57.45,
+   "real_acc": 78.36,
+   "fake_acc": 4.36,
+   "acc": 41.36
+  },
+  "FLUX1-dev": {
+   "ap": 94.99,
+   "auroc": 95.74,
+   "real_acc": 85.78,
+   "fake_acc": 96.2,
+   "acc": 90.99
+  },
+  "FaceSwap": {
+   "ap": 62.37,
+   "auroc": 71.53,
+   "real_acc": 90.16,
+   "fake_acc": 11.18,
+   "acc": 50.67
+  },
+  "GLIDE": {
+   "ap": 96.31,
+   "auroc": 96.96,
+   "real_acc": 90.09,
+   "fake_acc": 97.02,
+   "acc": 93.56
+  },
+  "IP_Adapter": {
+   "ap": 97.08,
+   "auroc": 98.15,
+   "real_acc": 86.64,
+   "fake_acc": 99.8,
+   "acc": 93.22
+  },
+  "Imagen3": {
+   "ap": 96.61,
+   "auroc": 97.62,
+   "real_acc": 85.96,
+   "fake_acc": 99.56,
+   "acc": 92.76
+  },
+  "InSwap": {
+   "ap": 66.95,
+   "auroc": 76.48,
+   "real_acc": 90.84,
+   "fake_acc": 17.18,
+   "acc": 54.01
+  },
+  "Infinite_ID": {
+   "ap": 91.99,
+   "auroc": 93.9,
+   "real_acc": 87.58,
+   "fake_acc": 92.78,
+   "acc": 90.18
+  },
+  "InstantID": {
+   "ap": 87.77,
+   "auroc": 87.69,
+   "real_acc": 86.6,
+   "fake_acc": 79.11,
+   "acc": 82.86
+  }
+ },
+ "date": "2026-11-28T16:20:59",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "118802 per-image records (key, sha1, label, prob) kept outside the repo"
+}

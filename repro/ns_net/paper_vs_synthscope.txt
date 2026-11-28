@@ -1,0 +1,121 @@
+Table III UFD (F.Acc / AP):
+    guided F.Acc               paper   85.3  ours  85.40  d  +0.10  y
+    guided AP                  paper   99.4  ours  99.38  d  -0.02  y
+    glide_50_27 F.Acc          paper   96.7  ours  96.90  d  +0.20  y
+    glide_50_27 AP             paper   99.9  ours  99.82  d  -0.08  y
+    glide_100_10 F.Acc         paper   98.0  ours  97.80  d  -0.20  y
+    glide_100_10 AP            paper   99.9  ours  99.91  d  +0.01  y
+    glide_100_27 F.Acc         paper   96.4  ours  96.10  d  -0.30  y
+    glide_100_27 AP            paper   99.8  ours  99.79  d  -0.01  y
+    ldm_100 F.Acc              paper  100.0  ours 100.00  d  +0.00  y
+    ldm_100 AP                 paper  100.0  ours 100.00  d  +0.00  y
+    ldm_200 F.Acc              paper  100.0  ours 100.00  d  +0.00  y
+    ldm_200 AP                 paper  100.0  ours 100.00  d  +0.00  y
+    ldm_200_cfg F.Acc          paper  100.0  ours 100.00  d  +0.00  y
+    ldm_200_cfg AP             paper  100.0  ours 100.00  d  +0.00  y
+    dalle F.Acc                paper  100.0  ours 100.00  d  +0.00  y
+    dalle AP                   paper  100.0  ours 100.00  d  +0.00  y
+    mean R.Acc                 paper   99.9  ours  99.90  d  -0.00  y
+    mean F.Acc                 paper   97.0  ours  97.03  d  +0.03  y
+    mean Acc                   paper   98.5  ours  98.46  d  -0.04  y
+    mean AP                    paper   99.9  ours  99.86  d  -0.04  y
+Tables I/II AIGCDetectBenchmark (F.Acc / AP):
+    progan F.Acc               paper  100.0  ours  99.90  d  -0.10  y
+    progan AP                  paper  100.0  ours 100.00  d  +0.00  y
+    cyclegan F.Acc             paper   99.9  ours 100.00  d  +0.10  y
+    cyclegan AP                paper  100.0  ours  99.98  d  -0.02  y
+    biggan F.Acc               paper  100.0  ours  99.90  d  -0.10  y
+    biggan AP                  paper   99.7  ours  99.70  d  +0.00  y
+    stylegan F.Acc             paper   95.7  ours  95.64  d  -0.06  y
+    stylegan AP                paper   99.8  ours  99.74  d  -0.06  y
+    stylegan2 F.Acc            paper   98.6  ours  98.64  d  +0.04  y
+    stylegan2 AP               paper   99.9  ours  99.90  d  +0.00  y
+    gaugan F.Acc               paper   98.5  ours  98.06  d  -0.44  y
+    gaugan AP                  paper   97.0  ours  96.56  d  -0.44  y
+    stargan F.Acc              paper  100.0  ours 100.00  d  +0.00  y
+    stargan AP                 paper  100.0  ours 100.00  d  +0.00  y
+    whichfaceisreal F.Acc      paper   68.9  ours  69.00  d  +0.10  y
+    whichfaceisreal AP         paper   99.5  ours  99.28  d  -0.22  y
+    deepfake F.Acc             paper   60.6  ours  61.27  d  +0.67  y
+    deepfake AP                paper   95.2  ours  96.13  d  +0.93  y
+    stable_diffusion_v_1_4 F.Acc paper  100.0  ours 100.00  d  +0.00  y
+    stable_diffusion_v_1_4 AP  paper  100.0  ours 100.00  d  +0.00  y
+    stable_diffusion_v_1_5 F.Acc paper   99.9  ours  99.89  d  -0.01  y
+    stable_diffusion_v_1_5 AP  paper  100.0  ours  99.98  d  -0.02  y
+    ADM F.Acc                  paper   85.3  ours  84.85  d  -0.45  y
+    ADM AP                     paper  100.0  ours  98.04  d  -1.96  n
+    Glide F.Acc                paper   97.2  ours  97.23  d  +0.03  y
+    Glide AP                   paper   99.8  ours  99.82  d  +0.02  y
+    Midjourney F.Acc           paper   77.4  ours  76.57  d  -0.83  y
+    Midjourney AP              paper   97.0  ours  97.14  d  +0.14  y
+    wukong F.Acc               paper  100.0  ours  99.88  d  -0.12  y
+    wukong AP                  paper  100.0  ours 100.00  d  +0.00  y
+    VQDM F.Acc                 paper   98.9  ours  99.08  d  +0.18  y
+    VQDM AP                    paper  100.0  ours  99.97  d  -0.03  y
+    DALLE2 F.Acc               paper   98.8  ours  99.40  d  +0.60  y
+    DALLE2 AP                  paper  100.0  ours  99.97  d  -0.03  y
+    R.Acc (mean of subsets)    paper   97.7  ours  97.75  d  +0.05  y
+    mAcc (18 columns)          paper   93.2  ours  93.17  d  -0.03  y
+    mAP                        paper   99.2  ours  99.19  d  -0.01  y
+Table IV AIGIBench (F.Acc):
+    R3GAN                      paper   98.5  ours  98.38  d  -0.12  y
+    StyleGAN3                  paper   99.6  ours  99.69  d  +0.09  y
+    StyleGAN-XL                paper   99.3  ours  99.22  d  -0.08  y
+    StyleSwim                  paper   99.8  ours  99.87  d  +0.07  y
+    FLUX1-dev                  paper   96.2  ours  96.20  d  +0.00  y
+    Midjourney                 paper   94.8  ours  94.83  d  +0.03  y
+    GLIDE                      paper   96.6  ours  97.02  d  +0.42  y
+    Imagen3                    paper   99.5  ours  99.56  d  +0.06  y
+    SD3                        paper   99.9  ours  99.87  d  -0.03  y
+    SDXL                       paper   99.9  ours  99.87  d  -0.03  y
+    BLIP                       paper  100.0  ours 100.00  d  +0.00  y
+    Infinite_ID                paper   92.2  ours  92.78  d  +0.58  y
+    IP_Adapter                 paper   99.8  ours  99.80  d  +0.00  y
+    SocialRF                   paper   18.4  ours  18.30  d  -0.10  y
+    CommunityAI                paper    8.9  ours   9.02  d  +0.12  y
+    Real (mean R.Acc, 15 subsets) paper   88.0  ours  88.06  d  +0.06  y
+    Average (Real + 15 F.Acc)  paper   87.0  ours  87.03  d  +0.03  y
+AIGIBench, all 25 subsets vs the official log_test.log (r_acc / f_acc / ap):
+    SD3            log  89.1  99.9  98.9   ours  88.44  99.87  98.64
+    R3GAN          log  87.0  98.5  91.3   ours  87.44  98.38  92.89
+    SocialRF       log  99.6  18.4  74.6   ours  99.70  18.30  72.85
+    BLIP           log  98.4 100.0 100.0   ours  98.40 100.00  99.97
+    CommunityAI    log 100.0   8.9  54.0   ours 100.00   9.02  54.78
+    GLIDE          log  90.3  96.6  96.1   ours  90.09  97.02  96.31
+    E4S            log  78.7   4.4  49.4   ours  78.36   4.36  48.86
+    Imagen3        log  86.0  99.5  95.9   ours  85.96  99.56  96.61
+    InSwap         log  90.7  16.9  67.5   ours  90.84  17.18  66.95
+    FaceSwap       log  90.3  11.1  62.5   ours  90.16  11.18  62.37
+    Infinite_ID    log  87.8  92.2  91.8   ours  87.58  92.78  91.99
+    ProGAN         log 100.0 100.0 100.0   ours 100.00  99.90 100.00
+    FLUX1-dev      log  85.7  96.2  94.1   ours  85.78  96.20  94.99
+    StyleSwim      log  85.8  99.8  97.8   ours  85.69  99.87  97.27
+    SDXL           log  88.4  99.9  98.2   ours  88.44  99.87  98.16
+    SimSwap        log  90.5  21.7  69.5   ours  90.38  21.38  69.48
+    IP_Adapter     log  86.6  99.8  96.2   ours  86.64  99.80  97.08
+    DALLE-3        log  86.2   0.1  42.2   ours  86.26   0.03  41.67
+    StyleGAN-XL    log  85.7  99.3  96.1   ours  85.76  99.22  96.67
+    WFIR           log 100.0  69.3  99.4   ours 100.00  69.00  99.28
+    StyleGAN3      log  86.9  99.6  99.4   ours  86.84  99.69  99.32
+    PhotoMaker     log  86.3  41.9  67.8   ours  85.98  41.98  68.06
+    Midjourney     log  64.4  94.8  90.0   ours  64.13  94.83  89.84
+    BlendFace      log  77.3  16.2  54.4   ours  77.22  14.82  54.20
+    InstantID      log  86.9  78.9  87.7   ours  86.60  79.11  87.77
+    mean (25)      log  88.3  66.6  83.0   ours  88.27  66.53  83.04
+Table V ARForensics (Acc / AP):
+    LlamaGen Acc               paper   99.2  ours  99.20  d  +0.00  y
+    LlamaGen AP                paper   99.9  ours  99.92  d  +0.02  y
+    Janus_Pro Acc              paper   99.9  ours  99.95  d  +0.05  y
+    Janus_Pro AP               paper  100.0  ours  99.99  d  -0.01  y
+    VAR Acc                    paper   98.1  ours  98.20  d  +0.10  y
+    VAR AP                     paper   99.8  ours  99.86  d  +0.06  y
+    Infinity Acc               paper  100.0  ours  99.98  d  -0.02  y
+    Infinity AP                paper  100.0  ours 100.00  d  +0.00  y
+    Open_MAGVIT2 Acc           paper   91.2  ours  91.36  d  +0.16  y
+    Open_MAGVIT2 AP            paper   98.0  ours  98.01  d  +0.01  y
+    Switti Acc                 paper   99.9  ours  99.79  d  -0.11  y
+    Switti AP                  paper  100.0  ours  99.98  d  -0.02  y
+    RAR Acc                    paper   99.9  ours  99.86  d  -0.04  y
+    RAR AP                     paper  100.0  ours 100.00  d  +0.00  y
+    mean Acc                   paper   98.3  ours  98.33  d  +0.03  y
+    mean AP                    paper   99.7  ours  99.68  d  -0.02  y
