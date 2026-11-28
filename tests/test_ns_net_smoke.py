@@ -10,6 +10,16 @@ Checks the preprocessing step ``ns_net_views`` / ``ns_net_views_train`` (``model
 * eval is deterministic, the output contract ([2, 3, 384, 384] float32, view 1 zero outside the top-left 224x224),
   training uses the global ``random`` / torch generators like the official pipeline, and the registry step
   ``AIGITransformations(["ns_net_views"])`` returns the same tensor.
+
+and the model ``SynthScopeNSNetModel`` (``models/image/ns_net/ns_net.py``) with a tiny random CLIP and a tiny random BLIP:
+* forward on ``NSNetViews`` batches gives finite [B, 1] logits, ``compute_loss`` a finite scalar with [B, 2] outputs and
+  gradients only on the LoRA tensors and the head,
+* the projected features are orthogonal to the batch's text features (the null-space projection),
+* ``eval()`` merges the LoRA weights (same output as the unmerged train-mode math) and ``train()`` restores them, the
+  captioner stays in eval mode and frozen,
+* the real-size model (OpenAI ViT-L/14 architecture, no download) has exactly the official checkpoint's keys and shapes
+  outside ``captioner.`` and loads it (skipped when the checkpoint is absent),
+* ``trainer`` and ``engine`` dispatch ``model_type: ns_net`` to the class.
 """
 
 from __future__ import annotations
@@ -21,21 +31,42 @@ import sys
 import zlib
 from pathlib import Path
 
+import clip
 import numpy as np
 import torch
+import torch.nn as nn
 import torchvision.transforms as T
 import transformers
+from omegaconf import OmegaConf
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import trainer as trainer_module                                            # noqa: E402
+from interface.backend import engine                                        # noqa: E402
 from models.image.ns_net import preprocess                                  # noqa: E402
+from models.image.ns_net.ns_net import SupervisedContrastiveLoss, SynthScopeNSNetModel   # noqa: E402
 from models.image.ns_net.preprocess import NSNetViews, image_seed, patch_entropies, spectral_entropy   # noqa: E402
 from transformations import AIGITransformations                             # noqa: E402
 
 # The official clone (read-only reference); $SYNTHSCOPE_NSNET_REF overrides the sibling directory.
 OFFICIAL = Path(os.environ.get("SYNTHSCOPE_NSNET_REF", ROOT.parent / "nsnet_ref")) / "data" / "PatchSelectionTransform.py"
+# The official checkpoint (read-only reference); $SYNTHSCOPE_NSNET_CKPT overrides the sibling directory.
+OFFICIAL_CKPT = Path(os.environ.get("SYNTHSCOPE_NSNET_CKPT",
+                                    ROOT.parent / "nsnet_ckpt" / "checkpoints" / "model_epoch_best.pth"))
+# A tiny random CLIP (the ViT-L/14 constructor with small fields; the context length stays 77 for clip.tokenize) and a tiny
+# random BLIP whose special-token ids fit its vocabulary.
+TINY_CLIP = dict(embed_dim=32, vision_layers=2, vision_width=64, vision_patch_size=32, transformer_width=64,
+                 transformer_heads=4, transformer_layers=2)
+TINY_BLIP = dict(
+    text_config=dict(vocab_size=64, hidden_size=32, intermediate_size=64, num_hidden_layers=1, num_attention_heads=2,
+                     encoder_hidden_size=32, max_position_embeddings=32, bos_token_id=2, sep_token_id=3, eos_token_id=3,
+                     pad_token_id=0),
+    vision_config=dict(hidden_size=32, intermediate_size=64, num_hidden_layers=1, num_attention_heads=2, image_size=384,
+                       patch_size=64, projection_dim=32),
+    projection_dim=32)
+CAPTIONS = ["a dog on grass", "a red car", "a plate of food", "two people at a table"]
 IMAGENET = T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 # (width, height): square, odd sizes, large, small, 2x2 patches, one patch, under one patch, 7x7 patches, 6x6 patches
 SIZES = [(256, 256), (517, 389), (1024, 681), (200, 150), (64, 64), (45, 33), (40, 20), (224, 224), (192, 192), (130, 70)]
@@ -201,12 +232,168 @@ def test_registry() -> None:
     tt = AIGITransformations(["ns_net_views_train"], pil_input=True)
     assert tt.transforms[0].train
     assert tt(T.PILToTensor()(img)).shape == (2, 3, 384, 384)
+    outputs = []
+    for source in (T.PILToTensor()(img), img):                                  # the training loaders hand over uint8 tensors
+        random.seed(3)
+        torch.manual_seed(3)
+        outputs.append(NSNetViews(train=True)(source))
+    assert torch.equal(outputs[0], outputs[1])
     try:
         t.without_resize()
     except ValueError:
         pass
     else:
         raise AssertionError("ns_net_views resizes inside: it has no native-resolution form")
+    print("    ok")
+
+
+def model_config(**overrides) -> OmegaConf:
+    mc = {"model_type": "ns_net", "backbone_name": "clip_vitl14_lora", "clip_pretrained": False,
+          "clip_config": TINY_CLIP, "blip_config": TINY_BLIP, "lora_r": 6, "lora_alpha": 6, "lora_dropout": 0.8,
+          "lora_params": ["q", "k", "v"], "lora_position": "all"}
+    mc.update(overrides)
+    return OmegaConf.create({"ModelConfig": mc})
+
+
+def views_batch(n: int = 4) -> torch.Tensor:
+    return torch.stack([NSNetViews()(synthetic_rgb(300 + 20 * i, 260, i)) for i in range(n)])
+
+
+def randomize_lora(model: SynthScopeNSNetModel) -> None:
+    """LoRA B starts at zero (merging is then a no-op): give it values so the merge is visible."""
+    with torch.no_grad():
+        for name, p in model.named_parameters():
+            if name.endswith("w_lora_B"):
+                p.normal_(0, 0.2)
+
+
+def test_model_forward_and_loss() -> None:
+    print("[7] tiny model: forward, loss, trainable set, captioner frozen and in eval ...")
+    torch.manual_seed(0)
+    model = SynthScopeNSNetModel(model_config())
+    x = views_batch(4)
+    assert x.shape == (4, 2, 3, 384, 384)
+    model.eval()
+    with torch.no_grad():
+        logits = model(x)
+    assert logits.shape == (4, 1) and logits.dtype == torch.float32 and torch.isfinite(logits).all()
+    captions = model.caption(x[:, 0])
+    assert len(captions) == 4 and all(isinstance(c, str) for c in captions)
+    trainable = {n for n, p in model.named_parameters() if p.requires_grad}
+    assert trainable and all(n.startswith("fc.") or n.rsplit(".", 1)[-1] in ("w_lora_A", "w_lora_B") for n in trainable)
+    assert sum(n.endswith("w_lora_A") for n in trainable) == 2 * 3            # 2 vision blocks x (q, k, v)
+    assert all(not p.requires_grad for n, p in model.named_parameters() if n.startswith("captioner."))
+    model.train()
+    assert model.training and not model.captioner.training
+    model.eval()
+    assert not model.captioner.training
+    # the loss: finite scalar, [B, 2] = [-logit, logit], gradients on the LoRA tensors and the head only
+    model.train()
+    randomize_lora(model)
+    out = model.compute_loss((x, torch.tensor([0, 1, 0, 1])))
+    assert out["loss"].ndim == 0 and torch.isfinite(out["loss"]) and out["outputs"].shape == (4, 2)
+    assert torch.equal(out["outputs"][:, 0], -out["outputs"][:, 1])
+    out["loss"].backward()
+    assert model.fc.weight.grad is not None and model.fc.weight.grad.abs().sum() > 0
+    lora_b = [p for n, p in model.named_parameters() if n.endswith("w_lora_B")]
+    assert all(p.grad is not None for p in lora_b) and any(p.grad.abs().sum() > 0 for p in lora_b)
+    assert all(p.grad is None for n, p in model.named_parameters() if not p.requires_grad)
+    print("    ok")
+
+
+def test_supcon_loss() -> None:
+    print("[8] SupervisedContrastiveLoss equals the official class ...")
+    ref = Path(os.environ.get("SYNTHSCOPE_NSNET_REF", ROOT.parent / "nsnet_ref")) / "networks" / "SupervisedContrastiveLoss.py"
+    torch.manual_seed(0)
+    feats, labels = torch.randn(8, 16), torch.tensor([0, 1, 1, 0, 1, 0, 0, 1]).float()
+    loss = SupervisedContrastiveLoss()(feats, labels)
+    assert torch.isfinite(loss)
+    if ref.is_file():
+        spec = importlib.util.spec_from_file_location("nsnet_official_supcon", ref)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert torch.equal(module.SupervisedContrastiveLoss()(feats, labels), loss)
+        print("    equals the official loss exactly")
+    else:
+        print("    (official clone absent: finiteness only)")
+
+
+def test_null_space() -> None:
+    print("[9] the projected features are orthogonal to the batch's text features ...")
+    torch.manual_seed(1)
+    model = SynthScopeNSNetModel(model_config()).eval()
+    pixels = torch.randn(4, 3, 224, 224)
+    with torch.no_grad():
+        out = model.forward_features(pixels, CAPTIONS)
+        features = model.clip_model.encode_image(pixels)
+        text = model.clip_model.encode_text(clip.tokenize(CAPTIONS))
+    projected = out["features_artifact"]
+    scale = max(features.abs().max().item(), text.abs().max().item())
+    assert (projected @ text.T).abs().max() < 1e-4 * scale * scale           # features @ P is in the null space of the texts
+    U, S, Vt = torch.linalg.svd(text, full_matrices=True)
+    P = Vt[int((S > 1e-10).sum()):].T @ Vt[int((S > 1e-10).sum()):]
+    assert int((S > 1e-10).sum()) == 4
+    assert torch.allclose(P @ P, P, atol=1e-5) and (text @ P).abs().max() < 1e-4 * scale
+    assert torch.allclose(projected, features @ P, atol=1e-6)
+    assert torch.equal(out["label"], model.fc(projected))
+    print("    ok")
+
+
+def test_lora_merge() -> None:
+    print("[10] eval() merges the LoRA weights, train() restores them ...")
+    torch.manual_seed(2)
+    model = SynthScopeNSNetModel(model_config())
+    for module in model.modules():                                             # train-mode math without the random dropout
+        if isinstance(module, nn.Dropout):
+            module.p = 0.0
+    randomize_lora(model)
+    pixels = torch.randn(4, 3, 224, 224)
+    base = {k: v.clone() for k, v in model.state_dict().items()}
+    model.train()
+    with torch.no_grad():
+        unmerged = model.forward_features(pixels, CAPTIONS)["label"]
+    model.eval()
+    merged_sd = model.state_dict()
+    q = "clip_model.visual.transformer.resblocks.0.attn.q_proj.weight"
+    assert not torch.equal(merged_sd[q], base[q])                              # the weight now holds B @ A * scaling
+    assert torch.equal(merged_sd[q.replace("weight", "w_lora_B")], base[q.replace("weight", "w_lora_B")])
+    with torch.no_grad():
+        merged = model.forward_features(pixels, CAPTIONS)["label"]
+    assert torch.allclose(merged, unmerged, atol=1e-5), (merged - unmerged).abs().max()
+    model.eval()                                                               # idempotent: no double merge
+    with torch.no_grad():
+        assert torch.allclose(model.forward_features(pixels, CAPTIONS)["label"], merged, atol=1e-6)
+    model.train()
+    for k, v in model.state_dict().items():
+        assert torch.allclose(v, base[k], atol=1e-6), k
+    model.to("cpu").float().eval()                                             # what the engine does after loading
+    print("    ok")
+
+
+def test_official_checkpoint_layout() -> None:
+    print("[11] real-size model: key set and shapes equal the official checkpoint's outside captioner. ...")
+    if not OFFICIAL_CKPT.is_file():
+        print("    skipped: official checkpoint not found")
+        return
+    model = SynthScopeNSNetModel(model_config(clip_config=None))
+    state = {k: v for k, v in model.state_dict().items() if not k.startswith("captioner.")}
+    official = torch.load(OFFICIAL_CKPT, map_location="cpu", weights_only=True)
+    assert set(state) == set(official), (sorted(set(state) ^ set(official))[:10])
+    assert all(state[k].shape == official[k].shape and state[k].dtype == official[k].dtype for k in official)
+    assert sum(k.endswith(("w_lora_A", "w_lora_B")) for k in state) == 144
+    result = model.load_state_dict(official, strict=False)
+    assert not result.unexpected_keys and all(k.startswith("captioner.") for k in result.missing_keys)
+    print(f"    {len(state)} keys identical, loaded")
+
+
+def test_dispatch() -> None:
+    print("[12] trainer and engine build the model for model_type ns_net ...")
+    cfg = model_config()
+    assert isinstance(engine._build_model(cfg), SynthScopeNSNetModel)
+    assert isinstance(trainer_module.SynthScopeModelTrainer._build_model(None, cfg), SynthScopeNSNetModel)
+    default = OmegaConf.load(ROOT / "conf" / "model" / "image" / "ns_net.yaml")
+    assert default.model_type == "ns_net" and not default.backbone_name.startswith("CLIP:")
+    assert list(default.eval_transform_list) == ["ns_net_views"] and list(default.train_transform_list) == ["ns_net_views_train"]
     print("    ok")
 
 
@@ -217,4 +404,10 @@ if __name__ == "__main__":
     test_contract()
     test_train()
     test_registry()
+    test_model_forward_and_loss()
+    test_supcon_loss()
+    test_null_space()
+    test_lora_merge()
+    test_official_checkpoint_layout()
+    test_dispatch()
     print("NS-Net smoke test passed")

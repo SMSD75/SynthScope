@@ -1,0 +1,28 @@
+defaults:
+  - /model/default
+  - _self_
+
+# NS-Net (arXiv 2508.01248, HorizonTEL/NS-Net): CLIP ViT-L/14 + LoRA on the Patch-Selection image, its features projected onto
+# the null space of the BLIP captions' CLIP text embeddings (batch-wise SVD), then a linear head; P(fake) = sigmoid(logit).
+# Values = the official options (--backbone ViT-L/14 --encoder vision --position all --params q k v --r 6 --alpha 6
+# --dropout_rate 0.8). The official model_epoch_best.pth loads key-for-key as ns_net.pth.
+model_type: ns_net
+backbone_name: clip_vitl14_lora   # not "CLIP:...": that prefix selects the plain CLIP detector as a fallback
+clip_pretrained: false            # the checkpoint has every CLIP tensor; true loads the OpenAI ViT-L/14 weights (training)
+clip_config: null                 # overrides of the ViT-L/14 constructor fields (a tiny CLIP for the smoke test)
+lora_r: 6
+lora_alpha: 6
+lora_dropout: 0.8
+lora_params: [q, k, v]
+lora_position: all                # all 24 vision blocks
+
+# BLIP base captioner (Salesforce/blip-image-captioning-base, revision 82a3776): a folder with the release (the engine passes
+# $SYNTHSCOPE_CKPT_DIR/ns_net_blip); null downloads the pinned revision from Hugging Face.
+blip_path: null
+blip_config: null                 # a randomly initialised tiny BlipConfig instead (the smoke test)
+
+# Test-time preprocessing (official data/datasets.py + image_to_text.py): view 0 = the BLIP pixel values, view 1 = the
+# Patch-Selection 224x224 image (24 lowest + 25 highest spectral-entropy 32x32 patches, shuffled), ImageNet-normalized;
+# [2, 3, 384, 384]. The training transform shuffles with the global RNG and flips the stitched image.
+eval_transform_list: [ns_net_views]
+train_transform_list: [ns_net_views_train]

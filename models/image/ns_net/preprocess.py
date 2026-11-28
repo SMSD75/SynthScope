@@ -93,7 +93,8 @@ def image_seed(image: Image.Image) -> int:
 
 
 class NSNetViews:
-    """PIL image -> ``[2, 3, 384, 384]`` float32: view 0 = the BLIP input, view 1 = the Patch-Selection image."""
+    """PIL image (or a uint8 ``[3, H, W]`` tensor) -> ``[2, 3, 384, 384]`` float32: view 0 = the BLIP input, view 1 = the
+    Patch-Selection image."""
 
     def __init__(self, train: bool = False):
         self.train = train
@@ -132,7 +133,9 @@ class NSNetViews:
         pixels = (resized.astype(np.float64) * RESCALE_FACTOR).astype(np.float32)
         return torch.from_numpy(np.ascontiguousarray(((pixels - CLIP_MEAN) / CLIP_STD).transpose(2, 0, 1)))
 
-    def __call__(self, image: Image.Image) -> torch.Tensor:
+    def __call__(self, image: Image.Image | torch.Tensor) -> torch.Tensor:
+        if isinstance(image, torch.Tensor):                                        # the training loaders decode uint8 [3, H, W]
+            image = transforms.functional.to_pil_image(image)
         image = image.convert("RGB")
         stitched = self.select_patches(image, random if self.train else random.Random(image_seed(image)))
         if self.train:
