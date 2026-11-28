@@ -33,6 +33,7 @@ AUX_FILES = ["d3_calibration.json", "stall_params_genvideo.npz"]
 NEVER_REDISTRIBUTE = {
     "probe": "PROBE weights: licence unclear (empty ModelScope licence field, no LICENSE in the repo)",
     "probe_resnet": "PROBE weights: licence unclear (empty ModelScope licence field, no LICENSE in the repo)",
+    "ns_net": "NS-Net weights: licence unclear (no LICENSE in the code repo; the checkpoint is on the authors' Google Drive)",
     "vina": "VINA weights: licence unclear (no licence tag on the HF repo, no LICENSE in the code repo)",
     "vina_video": "VINA weights: licence unclear (no licence tag on the HF repo, no LICENSE in the code repo)",
     "mirror": "MIRROR weights: licence unclear (README MIT badge but no LICENSE file)",

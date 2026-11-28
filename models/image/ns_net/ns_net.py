@@ -128,7 +128,7 @@ class SynthScopeNSNetModel(nn.Module):
         else:
             blip_path = mc.get("blip_path")
             source, extra = (str(blip_path), {}) if blip_path else (BLIP_REPO, {"revision": BLIP_REVISION})
-            self.captioner = BlipForConditionalGeneration.from_pretrained(source, **extra)
+            self.captioner = BlipForConditionalGeneration.from_pretrained(source, dtype=torch.float32, **extra)
             self.tokenizer = AutoTokenizer.from_pretrained(source, **extra)
         self.captioner.requires_grad_(False)
         self.train()
