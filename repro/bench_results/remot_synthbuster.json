@@ -1,0 +1,84 @@
+{
+ "tag": "remot_synthbuster",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/Synthbuster/test",
+ "jpeg_fakes": null,
+ "n_generators": 9,
+ "means": {
+  "acc": 97.39,
+  "map": 98.45,
+  "mauroc": 99.61
+ },
+ "per_generator": {
+  "dalle2": {
+   "ap": 97.64,
+   "auroc": 99.43,
+   "real_acc": 98.14,
+   "fake_acc": 94.6,
+   "acc": 96.37
+  },
+  "dalle3": {
+   "ap": 99.02,
+   "auroc": 99.88,
+   "real_acc": 98.14,
+   "fake_acc": 99.9,
+   "acc": 99.02
+  },
+  "firefly": {
+   "ap": 95.5,
+   "auroc": 98.69,
+   "real_acc": 98.14,
+   "fake_acc": 89.1,
+   "acc": 93.62
+  },
+  "glide": {
+   "ap": 97.2,
+   "auroc": 99.19,
+   "real_acc": 98.14,
+   "fake_acc": 92.1,
+   "acc": 95.12
+  },
+  "midjourney-v5": {
+   "ap": 97.76,
+   "auroc": 99.57,
+   "real_acc": 98.14,
+   "fake_acc": 96.2,
+   "acc": 97.17
+  },
+  "stable-diffusion-1-3": {
+   "ap": 99.88,
+   "auroc": 99.98,
+   "real_acc": 98.14,
+   "fake_acc": 99.8,
+   "acc": 98.97
+  },
+  "stable-diffusion-1-4": {
+   "ap": 99.88,
+   "auroc": 99.98,
+   "real_acc": 98.14,
+   "fake_acc": 99.8,
+   "acc": 98.97
+  },
+  "stable-diffusion-2": {
+   "ap": 99.38,
+   "auroc": 99.85,
+   "real_acc": 98.14,
+   "fake_acc": 98.5,
+   "acc": 98.32
+  },
+  "stable-diffusion-xl": {
+   "ap": 99.78,
+   "auroc": 99.96,
+   "real_acc": 98.14,
+   "fake_acc": 99.8,
+   "acc": 98.97
+  }
+ },
+ "date": "2026-11-29T02:13:45",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "54000 per-image scores (bench_eval --per-image) kept outside the repository"
+}

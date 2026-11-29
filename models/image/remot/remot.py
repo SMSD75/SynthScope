@@ -78,10 +78,11 @@ class SynthScopeReMoTModel(ReMoT):
                                   rope_augment_shift=dinov3_config.pos_embed_shift,
                                   rope_augment_jitter=dinov3_config.pos_embed_jitter,
                                   rope_augment_rescale=dinov3_config.pos_embed_rescale)
-        # arch_overrides: other ReMoT constructor fields (e.g. a tiny model for the smoke test).
+        # arch_overrides: other ReMoT constructor fields (e.g. a tiny model for the smoke test). The DINOv3 config's
+        # options take precedence over an override of the same field.
+        arch = {**dict(mc.get("arch_overrides") or {}), **dinov3_options}
         super().__init__(img_size=int(mc.get("img_size", 336)), head_init_scale=0.001, slot_mapping=(0, 0),
-                         modalities=("rgb", "dwt"), num_fusion_queries=1, **dict(mc.get("arch_overrides") or {}),
-                         **dinov3_options)
+                         modalities=("rgb", "dwt"), num_fusion_queries=1, **arch)
         if dinov3_config is not None:
             # Writes physical slot 0 and the single fusion query (= the DINOv3 CLS): the official two-slot, two-query
             # initialisation after share_identical_frozen_slots + collapse_identical_fusion_queries.

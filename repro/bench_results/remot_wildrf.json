@@ -1,0 +1,42 @@
+{
+ "tag": "remot_wildrf",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/WildRF/test",
+ "jpeg_fakes": null,
+ "n_generators": 3,
+ "means": {
+  "acc": 94.17,
+  "map": 98.34,
+  "mauroc": 98.97
+ },
+ "per_generator": {
+  "facebook": {
+   "ap": 96.56,
+   "auroc": 98.46,
+   "real_acc": 91.87,
+   "fake_acc": 99.37,
+   "acc": 95.62
+  },
+  "reddit": {
+   "ap": 99.21,
+   "auroc": 99.15,
+   "real_acc": 87.47,
+   "fake_acc": 98.93,
+   "acc": 93.2
+  },
+  "twitter": {
+   "ap": 99.24,
+   "auroc": 99.31,
+   "real_acc": 87.68,
+   "fake_acc": 99.71,
+   "acc": 93.7
+  }
+ },
+ "date": "2026-11-28T20:20:43",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "2503 per-image scores (bench_eval --per-image) kept outside the repository"
+}

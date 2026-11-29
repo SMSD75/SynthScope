@@ -244,7 +244,7 @@ def test_loss_and_backward() -> None:
     assert {n for n, p in model.named_parameters() if p.requires_grad} == READOUT
     metrics = AIGIMetrics(["real_accuracy", "fake_accuracy", "AP", "AUC"])
     metrics(out["outputs"].detach(), labels, torch.zeros(4, dtype=torch.long))
-    values = {k: m.compute().item() for k, m in metrics._get_metrics_dict().items()}
+    values = {k: m.compute().item() for k, m in metrics.metrics_dict.items()}
     assert len(values) == 4 and all(0.0 <= v <= 1.0 for v in values.values()), values
     model.ln_post.requires_grad_(True)                  # the official guard: the trainable set may not change
     try:
@@ -274,7 +274,9 @@ def test_dinov3_init() -> None:
         hf.save_pretrained(tmp)
         with contextlib.redirect_stdout(io.StringIO()):
             model = tiny_model(dinov3_path=tmp)
+            clash = tiny_model(dinov3_path=tmp, arch_overrides={**TINY, "rope_augment_shift": 0.9})
     hf_logging.enable_progress_bar()
+    assert clash.rope_augment_shift == 0.1, "the DINOv3 config takes precedence over arch_overrides"
     assert (model.rope_augment_shift, model.rope_augment_jitter, model.rope_augment_rescale) == (0.1, None, 2.0)
     emb, layers = hf.embeddings, (hf.model.layer if hasattr(hf, "model") else hf.layer)
     w, b = emb.patch_embeddings.weight, emb.patch_embeddings.bias

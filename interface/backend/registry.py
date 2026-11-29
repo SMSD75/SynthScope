@@ -834,6 +834,9 @@ INPUT_NOTES: dict[str, tuple[str, str]] = {
     "vina": ("Resize + center-crop 256 (bicubic)", "The shorter side is scaled to 256 px (bicubic) and the central "
              "256×256 square is used. The aspect ratio is kept; anything outside the square is not seen by the "
              "detector."),
+    "remot": ("Resize + center-crop 336 (bicubic)", "The shorter side is scaled to 336 px (bicubic) and the central "
+              "336×336 square is used. The aspect ratio is kept; anything outside the square is not seen by the "
+              "detector. The wavelet view is computed from that square."),
     "veritaspp": ("Native resolution (Qwen3-VL processor)", "As the official server loads it, the image is turned "
                   "upright by its EXIF orientation and any transparency is filled with white; then the whole image goes "
                   "to the vision-language model at its own resolution, resized only to a multiple of 32 px (between "
@@ -881,6 +884,7 @@ _LINKS: dict[tuple[str, ...], tuple[str | None, str | None]] = {
     ("bfree",): (_AX + "2412.17671", _GH + "grip-unina/B-Free"),
     ("mirror",): (_AX + "2602.02222", None),             # the code repository is 404 since 2026-11-12
     ("vina", "vina_video"): (_AX + "2605.21977", _GH + "mgiant/VINA"),
+    ("remot",): (_AX + "2611.34719", _GH + "yunncheng/ReMoT"),
     ("probe", "probe_resnet"): (_AX + "2605.24906", _GH + "Amamiya-C/PROBE-AIGI-Detection"),
     ("veritaspp",): (_AX + "2607.27113", _GH + "EricTan7/VeritasPP"),
     ("adb_vlm", "adb_full"): (_AX + "2512.06746", _GH + "GzZning/Align-Dont-Blend"),

@@ -1,0 +1,56 @@
+{
+ "tag": "remot_mirage_test",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/MirageTest/test",
+ "jpeg_fakes": null,
+ "n_generators": 5,
+ "means": {
+  "acc": 83.97,
+  "map": 86.66,
+  "mauroc": 90.66
+ },
+ "per_generator": {
+  "Animal": {
+   "ap": 88.3,
+   "auroc": 89.79,
+   "real_acc": 82.6,
+   "fake_acc": 83.89,
+   "acc": 83.24
+  },
+  "Anime": {
+   "ap": 74.4,
+   "auroc": 91.86,
+   "real_acc": 83.47,
+   "fake_acc": 84.82,
+   "acc": 84.14
+  },
+  "Human": {
+   "ap": 94.85,
+   "auroc": 95.56,
+   "real_acc": 86.88,
+   "fake_acc": 92.63,
+   "acc": 89.76
+  },
+  "Object": {
+   "ap": 84.86,
+   "auroc": 86.05,
+   "real_acc": 80.85,
+   "fake_acc": 78.12,
+   "acc": 79.48
+  },
+  "Scene": {
+   "ap": 90.87,
+   "auroc": 90.04,
+   "real_acc": 83.17,
+   "fake_acc": 83.3,
+   "acc": 83.23
+  }
+ },
+ "date": "2026-11-29T03:05:50",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "70500 per-image scores (bench_eval --per-image) kept outside the repository"
+}
