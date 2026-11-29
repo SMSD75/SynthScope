@@ -114,8 +114,8 @@ the groups equally. GI-QF96 and AIGCB-QF96 JPEG-compress only the synthetic imag
 |---|---:|---:|:-:|---|
 | **GI-QF96**, GenImage full val split, 100,000 images, fakes JPEG q96 (T2) | 92.3 ± 7.2 | **92.31 ± 7.19** (mAP 98.24) | — | **reproduced**: all 8 subsets within 0.05 |
 | **AIGCB-QF96**, AIGCDetectBenchmark 17 subsets, 152,598 images, fakes JPEG q96 (T3) | 89.1 ± 9.8 | **89.05 ± 9.76** (mAP 95.95) | — | **reproduced**: all 17 subsets within 0.06 |
-| **EvalGEN**, 5 generators, 55,298 fakes, fake accuracy (T8) | 96.3 ± 3.6 | **95.90 ± 4.57** (mAP 99.79 with the 5,000 MSCOCO reals) | — | **close**: -0.4; Flux 88.54 vs 91.1 (-2.6), the others within 0.6 |
-| **Mirage-Test**, 5 categories (T4) | 84.1 | **84.11 ± 3.72** | — | **reproduced**: every class accuracy equals Table 4 |
+| **EvalGEN**, 5 generators, 55,298 fakes, fake accuracy (T8) | 96.3 ± 3.6 | **95.90 ± 4.57** (mAP 99.79 with the 5,000 MSCOCO reals) | — | **close**: -0.4; Flux 88.54 vs 91.1 (-2.6), the others within 0.7 |
+| **Mirage-Test**, 5 categories (T4) | 84.1 | **84.11 ± 3.72** | — | **reproduced**: every class accuracy within 0.03 of Table 4 |
 | **SynthWildX**, 3 subsets, the 2,539 images still online (1,239 real / 1,300 fake of the original 2,000 fakes) (T5) | 90.0 ± 1.7 | **90.00 ± 1.70** (mAP 95.71) | — | **reproduced**: all 3 subsets within 0.06 |
 | **WildRF**, 3 subsets, full test split (1,251 real / 1,252 fake) (T5) | 94.2 ± 1.3 | **94.17 ± 1.28** (mAP 98.34) | — | **reproduced**: within 0.1 per subset |
 | Synthbuster, 9 generators x 1,000 fakes (T7) | 93.5 ± 2.0 (RAISE-1k reals) | 97.39 ± 1.98 with 5,000 MSCOCO val2017 reals (not like-for-like) | — | **not reproducible**: the RAISE-1k reals are behind a registration form; fake accuracies below |
@@ -126,9 +126,10 @@ the groups equally. GI-QF96 and AIGCB-QF96 JPEG-compress only the synthetic imag
 of its groups (Synthbuster, Chameleon) are not run like for like.
 
 **Verdict.** SynthScope's ReMoT is identical to the official model (see the fidelity check), and the released
-checkpoint reproduces the paper on the four groups whose data is the paper's: GI-QF96, AIGCB-QF96 and WildRF within 0.1
-in every subset, SynthWildX within 0.06, and Mirage-Test with every class accuracy equal to Table 4. EvalGEN is
-0.4 below (Flux is 2.6 below). Synthbuster cannot be compared (different reals) and Chameleon is not held.
+checkpoint reproduces the paper on five groups: GI-QF96, AIGCB-QF96, Mirage-Test and WildRF are the paper's data
+(GI-QF96, AIGCB-QF96 and WildRF within 0.1 in every subset; Mirage-Test with every class accuracy within 0.03 of Table 4),
+and SynthWildX, the 2,539 images still online, matches within 0.06 in every subset. EvalGEN is close (0.4 below; Flux is 2.6
+below). Synthbuster cannot be compared (different reals) and Chameleon is not held.
 
 ### Per subset
 
@@ -240,7 +241,7 @@ python benchmark/bench_eval.py --model remot --dataset synthbuster --root <Synth
 |---|---|---|
 | 305739 | IVI cn029, RTX A5000 | fidelity check, official side |
 | 305759 | IVI cn029, RTX A5000 | fidelity check, SynthScope side |
-| 305741 | IVI cluster | the official `main_finetune.py --eval` on SynthWildX, Mirage-Test and WildRF |
+| 305741 | IVI cn029, RTX A5000 | the official `main_finetune.py --eval` on SynthWildX, Mirage-Test and WildRF |
 | 305760 | IVI cn029, RTX A5000 | GenImage bundle, AIGCDetect |
 | 305799 | IVI cn029, RTX A5000 | SynthWildX, WildRF, EvalGEN, Mirage-Test |
 | 305854 | IVI cn029, RTX A5000 | GenImage full val split (100,000 images) |
