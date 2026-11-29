@@ -274,6 +274,13 @@ Throughput: about 13 to 14 images/s on one RTX A5000 at fp32; the official code 
 
 ## Usage
 
+The weights are not in the SynthScope model zoo; fetch the official checkpoint and store it unchanged as `remot.pth`:
+
+```bash
+hf download Yunncheng/ReMoT remot-vitl16.pth --revision e6d6a04 --local-dir <dir>
+cp <dir>/remot-vitl16.pth $SYNTHSCOPE_CKPT_DIR/remot.pth       # the file is used as is (a symlink works too)
+```
+
 ```bash
 synthscope detect photo.png --model remot       # needs remot.pth (= remot-vitl16.pth) in $SYNTHSCOPE_CKPT_DIR
 python benchmark/bench_eval.py --model remot --benchmark pergen --data /data/GenImage_val_full/test --jpeg-fakes 96 --bs 64

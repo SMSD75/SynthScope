@@ -1722,7 +1722,7 @@
     },
     {
       "benchmark": "SynthWildX (3 subsets, the 2,539 images still online)",
-      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
       "paper": "acc=90.0",
       "ours": "mAP=95.71 / acc=90.0 / AUROC=96.68 (official wts)",
       "ours_synthscope": "",
@@ -1732,7 +1732,7 @@
     },
     {
       "benchmark": "WildRF (3 subsets, full test split)",
-      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
       "paper": "acc=94.2",
       "ours": "mAP=98.34 / acc=94.17 / AUROC=98.97 (official wts)",
       "ours_synthscope": "",
@@ -1742,7 +1742,7 @@
     },
     {
       "benchmark": "Chameleon",
-      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
       "paper": "acc=90.2",
       "ours": "",
       "ours_synthscope": "",

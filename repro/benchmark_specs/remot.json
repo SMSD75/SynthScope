@@ -97,7 +97,7 @@
    "datasets": [
     "SynthWildX"
    ],
-   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
    "paper_number": {
     "acc": 90.0,
     "note": "Table 5 (90.0 +- 1.7)."
@@ -112,7 +112,7 @@
    "datasets": [
     "WildRF"
    ],
-   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
    "paper_number": {
     "acc": 94.2,
     "note": "Table 5 (94.2 +- 1.3)."
@@ -127,7 +127,7 @@
    "datasets": [
     "Chameleon"
    ],
-   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; mean over subsets",
+   "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
    "paper_number": {
     "acc": 90.2,
     "note": "Table 1."
