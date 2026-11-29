@@ -1,6 +1,7 @@
 from torch.utils.data import Dataset
 from typing import Literal
 from pathlib import Path
+from io import BytesIO
 import functools
 import hashlib
 import json
@@ -27,7 +28,7 @@ from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
 from transformations import AIGITransformations
 from torchvision.io import decode_image, ImageReadMode
-from PIL import Image, ImageFile, ImageSequence
+from PIL import Image, ImageFile, ImageOps, ImageSequence
 from config_utils import compose_config
 from models.image.dda.official_train_data import MEAN as DDA_MEAN, STD as DDA_STD, build_item as dda_build_item, \
     create_train_transforms as dda_train_transforms
@@ -2791,21 +2792,43 @@ class RRDataset(_TestOnlyImageDataset):
         shutil.rmtree(dl, ignore_errors=True); shutil.rmtree(root_dir / "_staging", ignore_errors=True)
 
 
+_FORMAT_EXT = {"JPEG": "jpg", "PNG": "png"}
+
+
+def _image_ext(data: bytes) -> str:
+    """The file extension of encoded image bytes, from the format PIL detects (``jpg``, ``png``, else the format name)."""
+    with Image.open(BytesIO(data)) as im:
+        return _FORMAT_EXT.get(im.format, im.format.lower())
+
+
+def _sidset_files(directory: Path) -> list[str]:
+    """The file names in ``directory``, sorted, without the temp files of an interrupted layout."""
+    with os.scandir(directory) as entries:
+        return sorted(e.name for e in entries if e.is_file() and not e.name.endswith(".tmp"))
+
+
 class SIDSetDataset(_TestOnlyImageDataset):
     """SID-Set (SIDA, CVPR 2025; used by MoE-JEPA) — social-media images in three classes: real (OpenImages V7), fully
-    synthetic, and tampered (locally edited, with masks). Only the 60,000-image test split is laid out; the authors keep
-    it out of Hugging Face (which holds train/validation) and publish it as one Google Drive zip (36.5 GB, CC BY 4.0).
-    For binary detection each fake class becomes a "generator" against the same reals:
-    ``test/full_synthetic/{0_real,1_fake}`` and ``test/tampered/{0_real,1_fake}`` (the reals hard-linked into both).
-    ``<root>/_sidset_test/{real,full_synthetic,tampered}`` keeps the original three-class tree (masks dropped) for
-    three-way evaluation."""
+    synthetic, and tampered (locally edited, with masks); CC BY 4.0. The 60,000-image test split is kept out of Hugging
+    Face by the authors and published as one Google Drive zip (36.5 GB). For binary detection each fake class becomes a
+    "generator" against the same reals: ``test/full_synthetic/{0_real,1_fake}`` and ``test/tampered/{0_real,1_fake}``
+    (the reals hard-linked into both). ``<root>/_sidset_test/{real,full_synthetic,tampered}`` keeps the original
+    three-class tree (masks dropped) for three-way evaluation.
+
+    ``train`` (210,000) and ``validation`` (30,000), MoE-JEPA's training data, come from the HF parquet shards of
+    ``saberzl/SID_Set`` (``<root>/_downloads_trainval/data/{split}-NNNNN-of-MMMMM.parquet``) and are laid out as
+    ``<root>/_sidset_{split}/{real,full_synthetic,tampered}/NNNNN_RRRR.{jpg,png}`` (shard index, row in the shard; the
+    image bytes verbatim, masks dropped) for :class:`SIDSetTrainDataset`; ``.complete`` holds the per-class counts."""
     gdrive_file_id = "1_ivsEV5e14efuv93tJgXjWOondYnEC2G"
+    hf_repo_id = "saberzl/SID_Set"
     classes = ("real", "full_synthetic", "tampered")
 
     @classmethod
     def prepare_split(cls, root_dir, split="test", force=False):
+        if split in ("train", "validation"):
+            return cls._prepare_trainval(Path(root_dir), split, force)
         if split != "test":
-            raise ValueError("SID-Set: only the test split is laid out here (train/validation are on HF saberzl/SID_Set)")
+            raise ValueError(f"SID-Set has no '{split}' split (test, train, validation)")
         root_dir = Path(root_dir); dest = root_dir / split
         if not force and _has_images(dest):
             return
@@ -2827,6 +2850,62 @@ class SIDSetDataset(_TestOnlyImageDataset):
             _link_images(reals, dest / fake / "0_real")
             _link_images(sorted(_iter_images_follow(three / fake)), dest / fake / "1_fake")
         shutil.rmtree(dl, ignore_errors=True)
+
+    @classmethod
+    def _prepare_trainval(cls, root_dir: Path, split: str, force: bool) -> None:
+        """Lay out the HF parquet split ``train`` / ``validation`` as an image tree (see the class docstring), shard by
+        shard and row group by row group (bounded memory). Resumable: existing files are kept, new ones are written
+        to a temp name and renamed. Raises when the files do not account for every parquet row."""
+        import pyarrow.parquet as pq   # optional dep (pyarrow): only this layout step reads parquet
+        dest = root_dir / f"_sidset_{split}"
+        if not force and (dest / ".complete").exists():
+            return
+        dl = root_dir / "_downloads_trainval"
+        shards = sorted((dl / "data").glob(f"{split}-*.parquet"))
+        if not shards:
+            from huggingface_hub import snapshot_download
+            snapshot_download(cls.hf_repo_id, repo_type="dataset", local_dir=str(dl), allow_patterns=[f"data/{split}-*"])
+            shards = sorted((dl / "data").glob(f"{split}-*.parquet"))
+        if not shards:
+            raise FileNotFoundError(f"SID-Set {split}: no parquet shards under {dl / 'data'}")
+        for c in cls.classes:
+            (dest / c).mkdir(parents=True, exist_ok=True)
+        counts = dict.fromkeys(cls.classes, 0)
+        expected = written = skipped = 0
+        for shard in shards:
+            name = re.fullmatch(rf"{split}-(\d+)-of-(\d+)\.parquet", shard.name)
+            if name is None:
+                raise ValueError(f"SID-Set {split}: unexpected shard name {shard.name}")
+            parquet = pq.ParquetFile(shard)
+            expected += parquet.metadata.num_rows
+            row = 0
+            for group in range(parquet.num_row_groups):
+                table = parquet.read_row_group(group, columns=["image", "label"])
+                for image, label in zip(table.column("image").to_pylist(), table.column("label").to_pylist()):
+                    if label not in (0, 1, 2):
+                        raise ValueError(f"SID-Set {split}: label {label!r} in {shard.name} row {row}")
+                    data = image["bytes"]
+                    path = dest / cls.classes[label] / f"{int(name.group(1)):05d}_{row:04d}.{_image_ext(data)}"
+                    if path.exists():
+                        skipped += 1
+                    else:
+                        tmp = path.with_name(path.name + ".tmp")
+                        tmp.write_bytes(data)
+                        os.replace(tmp, path)
+                        written += 1
+                    counts[cls.classes[label]] += 1
+                    row += 1
+                del table
+            print(f"[sidset {split}] {shard.name}: {row} rows ({written} written, {skipped} kept so far)", flush=True)
+        if written + skipped != expected:
+            raise RuntimeError(f"SID-Set {split}: {written} written + {skipped} kept != {expected} parquet rows")
+        on_disk = {c: len(_sidset_files(dest / c)) for c in cls.classes}
+        if on_disk != counts:
+            raise RuntimeError(f"SID-Set {split}: files on disk {on_disk} != parquet rows {counts} (stale files?)")
+        tmp = dest / ".complete.tmp"
+        tmp.write_text(json.dumps(counts))
+        os.replace(tmp, dest / ".complete")
+        print(f"[sidset {split}] done: {counts} ({expected} images)", flush=True)
 
 
 class ARForensicsDataset(_TestOnlyImageDataset):
@@ -3306,6 +3385,80 @@ class SIDSetDatasetModule(_TestOnlyImageModule):
     DATASET_CLASS = SIDSetDataset
 
 
+def _open_rgb_as_hf(path) -> Image.Image:
+    """An image file decoded as the official MoE-JEPA training sees it: HF ``datasets``' Image feature
+    (``decode_example``: open, load, EXIF transpose when the Orientation tag is set), then RGB (``prepare_sidset``)."""
+    image = Image.open(path)
+    image.load()
+    if image.getexif().get(Image.ExifTags.Base.Orientation) is not None:
+        image = ImageOps.exif_transpose(image)
+    return image if image.mode == "RGB" else image.convert("RGB")
+
+
+class SIDSetTrainDataset(Dataset):
+    """SID-Set ``train`` / ``validation`` (MoE-JEPA's training data) from the tree :meth:`SIDSetDataset.prepare_split`
+    lays out: ``<root>/_sidset_{split}/{real,full_synthetic,tampered}/*``, classes in that order, file names sorted within
+    a class. An item is ``(transform(PIL RGB image), class, class)``: label and folder id are both the three-way class
+    (0 real, 1 full_synthetic, 2 tampered). ``max_images`` keeps the first N files per class (smoke runs)."""
+
+    def __init__(self, root_dir, split, transform, max_images=None):
+        super().__init__()
+        if split not in ("train", "validation"):
+            raise ValueError(f"SIDSetTrainDataset: split must be 'train' or 'validation', got {split!r}")
+        split_dir = Path(root_dir) / f"_sidset_{split}"
+        self.samples = []
+        for label, c in enumerate(SIDSetDataset.classes):
+            names = _sidset_files(split_dir / c)
+            if max_images:
+                names = names[:int(max_images)]
+            self.samples += [(split_dir / c / name, label) for name in names]
+        if not self.samples:
+            raise RuntimeError(f"SID-Set {split}: no images under {split_dir}")
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, idx):
+        path, label = self.samples[idx]
+        return self.transform(_open_rgb_as_hf(path)), torch.tensor(label), torch.tensor(label)
+
+
+class SIDSetTrainDatasetModule:
+    """MoE-JEPA's training run on SID-Set for SynthScope's trainer: three-way ``train`` (210,000) and ``validation``
+    (30,000) splits (:class:`SIDSetTrainDataset`), with the run's train and val transforms (``resolve_transforms``; for
+    MoE-JEPA both are ``[moejepa_augment, vjepa2_processor]``, so validation is randomly augmented as in the official
+    code). Both apply to the PIL image directly. ``prefetch`` lays out both splits first (downloads the parquet shards)."""
+
+    def __init__(self, config):
+        self.config = config
+        cfg = config.DatasetConfig
+        root = Path(cfg.root_dir)
+        if bool(cfg.get("prefetch", False)):
+            for split in ("train", "validation"):
+                SIDSetDataset.prepare_split(root, split)
+        self.train_transform, self.val_transform, _ = resolve_transforms(config)
+        if self.train_transform is None or self.val_transform is None:
+            raise ValueError("sidset_train: the run needs a train and a val transform list (see moejepa_train.yaml)")
+        cap = cfg.get("max_images", None)
+        self.train_dataset = SIDSetTrainDataset(root, "train", self.train_transform, cap)
+        self.val_dataset = SIDSetTrainDataset(root, "validation", self.val_transform, cap)
+
+    def _loader(self, dataset, batch_size, shuffle):
+        workers = int(self.config.DatasetConfig.num_workers)
+        return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, drop_last=False, num_workers=workers,
+                          pin_memory=True, persistent_workers=workers > 0, prefetch_factor=2 if workers > 0 else None)
+
+    def train_dataloader(self):
+        return self._loader(self.train_dataset, self.config.DatasetConfig.train_batch_size, True)
+
+    def val_dataloader(self):
+        return self._loader(self.val_dataset, self.config.DatasetConfig.val_batch_size, False)
+
+    def test_dataloader(self):
+        return None
+
+
 class ARForensicsDatasetModule(_TestOnlyImageModule):
     """The test split for benchmarking; with ``DatasetConfig.with_train_splits`` (default false) also the train and val
     splits (D3QE's training data, 39 GB), with the run's train and val transforms (see ``resolve_transforms``)."""
@@ -3668,6 +3821,7 @@ SynthScopeModuleDict = {
     # Training sets of detectors trained in SynthScope with their official recipe.
     "spai_train": SPAITrainDatasetModule,
     "cure_train": CuReTrainDatasetModule,
+    "sidset_train": SIDSetTrainDatasetModule,
     # Video benchmarks. EvalCrafter/GenVidBench/VideoFeedback/ComGenVid have dedicated classes that
     # download + extract their HF archives into the real/fake layout; the rest use the generic
     # VideoFolderDatasetModule.

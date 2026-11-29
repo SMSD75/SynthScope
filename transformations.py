@@ -6,6 +6,7 @@ from io import BytesIO
 import cv2
 import numpy as np
 import torch
+import torchvision.transforms as v1
 import torchvision.transforms.functional as TF
 import torchvision.transforms.v2 as v2
 from PIL import Image
@@ -202,6 +203,16 @@ class CapLongSide:
         return f"CapLongSide({self.max_side})"
 
 
+def moejepa_augment() -> v1.Compose:
+    """MoE-JEPA's training augmentation, verbatim from the official ``train/train.py`` (``augment_transform``), applied
+    to the RGB PIL image before the V-JEPA 2 processor on both the train and the validation split."""
+    return v1.Compose([
+        v1.RandomHorizontalFlip(p=0.5),
+        v1.RandomRotation(degrees=15),
+        v1.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.1),
+    ])
+
+
 class AIGITransformations:
     """A named preprocessing pipeline. Each detector's lists live in its model config (``conf/model/.../<model>.yaml``:
     ``eval_transform_list``, ``train_transform_list``, optional ``val_transform_list``); the same names build the
@@ -307,6 +318,8 @@ class AIGITransformations:
             return MirrorEvalTransform()
         elif transform_name == "vjepa2_processor":         # MoE-JEPA: the V-JEPA 2 video processor on one frame
             return VJEPA2ImageTransform()
+        elif transform_name == "moejepa_augment":          # MoE-JEPA training (official augment_transform, torchvision
+            return moejepa_augment()                       # v1): flip, rotate 15, color jitter; PIL in, PIL out
         elif transform_name == "nsgvd_frame_224":          # NSG-VD: PIL LANCZOS 224x224 squash, /255, no norm
             return NSGVDFrame(224)
         elif transform_name == "ltf_views":                # LTF: global view + native-res 224 tiles, [1 + tiles, 3, 224, 224]

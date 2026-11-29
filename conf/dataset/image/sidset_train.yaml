@@ -1,0 +1,13 @@
+name: sidset_train
+# SID-Set (SIDA, CVPR 2025), MoE-JEPA's training data: HF saberzl/SID_Set (CC BY 4.0), train 210,000 and validation
+# 30,000 social-media images in three classes (0 real, 1 full_synthetic, 2 tampered; masks dropped). The parquet shards
+# (<root_dir>/_downloads_trainval/data/{train,validation}-*.parquet) are laid out by SIDSetDataset.prepare_split as
+# <root_dir>/_sidset_{train,validation}/{real,full_synthetic,tampered}/NNNNN_RRRR.{jpg,png} (bytes verbatim); prefetch
+# downloads and lays out both splits. A batch is (images, class, class): label and folder id are the three-way class.
+# The transforms are the model config's (moejepa_train.yaml: [moejepa_augment, vjepa2_processor] on both splits).
+root_dir: /ssdstore/ssalehi/SynthScope/SIDSet
+train_batch_size: 32
+val_batch_size: 32
+num_workers: 8
+prefetch: false
+max_images: null           # smoke runs: the first N files per class of each split (sorted names)
