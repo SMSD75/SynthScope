@@ -1,0 +1,47 @@
+defaults:
+  - /trainer/default
+  - _self_
+
+# MoE-JEPA, the official SID-Set recipe (ALCOR-Lab-DIAG/MoE-JEPA train/train.py train(), model/model.py
+# configure_optimizers / training_step); with model@ModelConfig=image/moejepa_train, dataset@DatasetConfig=image/sidset_train
+# (batch 32, shuffle, drop_last=False: 6,563 steps per epoch) and metrics=[multiclass_accuracy,class_accuracy].
+#   epochs 20            MAX_EPOCHS=20
+#   lr 1e-5              LR=1e-5, torch.optim.AdamW(self.parameters(), lr, weight_decay) (default betas 0.9, 0.999)
+#   weight_decay 0.05    WEIGHT_DECAY=0.05
+#   label_smoothing 0    nn.CrossEntropyLoss() (the returned ce_only_loss; ModelConfig.train_3way)
+#   seed 9999            SEED = 9999, pl.seed_everything(SEED)
+#   warmup / cosine      get_cosine_schedule_with_warmup(num_warmup_steps=int(0.1 x estimated_stepping_batches),
+#                        num_training_steps=estimated_stepping_batches), interval "step": 10% of 20 epochs = 2 epochs
+#                        linear from 0, then cosine to 0 at the end of epoch 20 (also when early stopping ends the run
+#                        sooner). timm's CosineLRScheduler with warmup_prefix gives the same curve except a one-step lag:
+#                        the trainer calls step_update(t) after optimizer step t, which sets the lr of step t + 1 to
+#                        lr(t), while HF's LambdaLR gives step t + 1 lr(t + 1) (step 0 runs at 0 in both).
+#   select               ModelCheckpoint(monitor="val/acc", mode="max", save_top_k=1): the first epoch with the highest
+#                        three-way validation accuracy (accuracy_score on the argmax) -> model_best.pth
+#   early_stop_patience  EarlyStopping(monitor="val/acc", patience=3, mode="max") (min_delta 0)
+#   max_grad_norm 1.0    pl.Trainer(gradient_clip_val=GRADIENT_CLIP_VAL=1.0) (L2 norm)
+#   autocast_loss        precision="bf16-mixed" autocasts the whole training / validation step; the run's bf16 is set by
+#                        experiments/image/moejepa.sh (accelerate --mixed_precision bf16), and this flag extends the
+#                        autocast from forward() to compute_loss (which calls forward_3way)
+trainer_type: moejepa
+epochs: 20
+lr: 1.0e-5
+weight_decay: 0.05
+label_smoothing: 0.0
+seed: 9999
+save: true
+save_path: /nvmestore/ssalehi/SynthScope/models/moejepa
+autocast_loss: true
+warmup:
+  mode: "off"              # quoted: a bare off is YAML boolean False
+timm_cosine:
+  warmup_epochs: 2
+  warmup_lr: 0.0
+  min_lr: 0.0
+  warmup_prefix: true      # 2 warmup epochs, then the cosine over epochs 2-20 from 1e-5 to 0
+  grad_accum_steps: 1
+  save_all: false          # save_top_k=1: model_<epoch>.pth whenever val accuracy improves, the selected one as model_best.pth
+  select: multiclass_accuracy
+  early_stop_patience: 3
+  max_grad_norm: 1.0
+  log_every: 200

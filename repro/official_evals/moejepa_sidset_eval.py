@@ -8,7 +8,12 @@ logits. This script computes the same on the SID-Set test images (the ``sidset``
 logits are identical to the official model's. Both precisions are reported: ``bf16`` (autocast, as the official test)
 and ``fp32`` (SynthScope's default).
 
-    python repro/official_evals/moejepa_sidset_eval.py --root /data/SIDSet [--limit N] [--bs 32]
+    python repro/official_evals/moejepa_sidset_eval.py --root /data/SIDSet [--limit N] [--bs 32] [--ckpt PATH] [--degrade SPEC]
+
+``--ckpt`` scores another checkpoint (e.g. a SynthScope-trained ``model_best.pth`` or its exported safetensors, see
+experiments/image/moejepa.sh) instead of the registry's official one, loaded as ``benchmark/bench_eval.py --ckpt`` does;
+``--degrade`` (bench_eval's ``parse_degrade``: jpeg<Q>, down<F>, blur<S>, social, social2) degrades every image after
+loading, before the transform.
 
 Output: repro/bench_results/<tag>.json and a line in repro/MASTER_RESULTS.jsonl.
 """
@@ -27,9 +32,11 @@ from sklearn.metrics import accuracy_score, f1_score, recall_score
 from torch.utils.data import DataLoader, Dataset
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO), str(REPO / "interface")]
+sys.path[:0] = [str(REPO), str(REPO / "interface"), str(REPO / "benchmark")]
+import synthscope                            # noqa: E402
 from backend.engine import get_engine        # noqa: E402
 from backend.registry import get_spec        # noqa: E402
+from bench_eval import parse_degrade         # noqa: E402
 
 REPRO = REPO / "repro"
 CLASSES = ("real", "full_synthetic", "tampered")          # SID-Set labels 0 / 1 / 2
@@ -37,12 +44,13 @@ EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 
 
 class ThreeClassFolder(Dataset):
-    def __init__(self, root: Path, transform, limit: int = 0):
+    def __init__(self, root: Path, transform, limit: int = 0, degrade=None):
         self.items = []
         for label, c in enumerate(CLASSES):
             files = sorted(p for p in (root / c).rglob("*") if p.suffix.lower() in EXTS)
             self.items += [(p, label) for p in (files[:limit] if limit else files)]
         self.transform = transform
+        self.degrade = degrade
 
     def __len__(self):
         return len(self.items)
@@ -50,7 +58,10 @@ class ThreeClassFolder(Dataset):
     def __getitem__(self, i):
         p, label = self.items[i]
         with Image.open(p) as im:
-            return self.transform(im.convert("RGB")), label
+            image = im.convert("RGB")
+        if self.degrade is not None:
+            image = self.degrade(image)
+        return self.transform(image), label
 
 
 def summarize(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
@@ -69,13 +80,24 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="images per class (0 = all)")
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--tag", default="moejepa_sidset_3way")
+    ap.add_argument("--tag", default=None, help="default: moejepa_sidset_3way, plus _<SPEC> with --degrade")
+    ap.add_argument("--ckpt", default=None, help="checkpoint override (default: the registry's official checkpoint)")
+    ap.add_argument("--degrade", default=None, help="degradation applied to every image (bench_eval parse_degrade)")
     args = ap.parse_args(argv)
+    degrade = parse_degrade(args.degrade) if args.degrade is not None else None
+    if args.tag is None:
+        args.tag = "moejepa_sidset_3way" + (f"_{args.degrade}" if args.degrade is not None else "")
 
-    engine = get_engine(); spec = get_spec("moejepa"); model = engine._get_model(spec)
-    data = ThreeClassFolder(Path(args.root) / "_sidset_test", spec.transform, args.limit)
+    if args.ckpt:            # as bench_eval --ckpt: a dedicated engine loads the given file
+        det = synthscope.load("moejepa", checkpoint=args.ckpt)
+        engine, spec = det._engine, det.spec
+    else:
+        engine = get_engine(); spec = get_spec("moejepa")
+    model = engine._get_model(spec)
+    data = ThreeClassFolder(Path(args.root) / "_sidset_test", spec.transform, args.limit, degrade)
     counts = {c: sum(1 for _, l in data.items if l == i) for i, c in enumerate(CLASSES)}
-    print(f"=== moejepa SID-Set test 3-way | {counts} | device={engine.device} ===", flush=True)
+    print(f"=== moejepa SID-Set test 3-way | {counts} | device={engine.device} | ckpt={args.ckpt or 'registry-default'} "
+          f"| degrade={args.degrade} ===", flush=True)
     loader = DataLoader(data, batch_size=args.bs, num_workers=args.workers, shuffle=False)
     labels, preds = [], {"bf16": [], "fp32": []}
     with torch.no_grad():
@@ -88,8 +110,9 @@ def main(argv=None) -> int:
             if i % 200 == 0:
                 print(f"  {i * args.bs}/{len(data)}", flush=True)
     y = torch.cat(labels).numpy()
-    result = {"tag": args.tag, "model": "moejepa", "ckpt": "official moejepa_sidset.safetensors",
-              "benchmark": "sidset:3way", "data_root": str(args.root), "n_images": counts,
+    result = {"tag": args.tag, "model": "moejepa",
+              "ckpt": str(Path(args.ckpt).resolve()) if args.ckpt else "official moejepa_sidset.safetensors",
+              "benchmark": "sidset:3way", "data_root": str(args.root), "degrade": args.degrade, "n_images": counts,
               "bf16": summarize(y, torch.cat(preds["bf16"]).numpy()),
               "fp32": summarize(y, torch.cat(preds["fp32"]).numpy()),
               "date": datetime.datetime.now().isoformat(timespec="seconds")}
@@ -98,6 +121,7 @@ def main(argv=None) -> int:
     with (REPRO / "MASTER_RESULTS.jsonl").open("a") as f:
         f.write(json.dumps({"date": result["date"], "tag": args.tag, "model": "moejepa", "ckpt": result["ckpt"],
                             "benchmark": result["benchmark"], "data_root": result["data_root"],
+                            **({"degrade": args.degrade} if args.degrade is not None else {}),
                             "means": {"acc_bf16": result["bf16"]["total"]["acc"],
                                       "f1_bf16": result["bf16"]["total"]["f1"],
                                       "acc_fp32": result["fp32"]["total"]["acc"]}}) + "\n")

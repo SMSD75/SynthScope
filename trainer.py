@@ -82,6 +82,10 @@ class SynthScopeModelTrainer:
         self.train_metrics = self.train_metrics.to(self.accelerator.device)
         self.val_metrics = self.val_metrics.to(self.accelerator.device)
         self.test_metrics = self.test_metrics.to(self.accelerator.device)
+        # TrainerConfig.autocast_loss: run the whole compute_loss under the accelerator's mixed-precision autocast, as
+        # Lightning's precision="bf16-mixed" runs the whole training/validation step; accelerate's own autocast covers
+        # only model.forward, so a loss computed through another method (MoE-JEPA's forward_3way) would run in fp32.
+        self.autocast_loss = bool(config.TrainerConfig.get("autocast_loss", False))
         self.global_step = 0
         self.best_val_loss = float("inf")
         self.best_test_loss = float("inf")
@@ -193,7 +197,13 @@ class SynthScopeModelTrainer:
         through the wrapper, so for the duration of the call the inner module's ``forward`` is a dispatcher that runs
         ``compute_loss`` on the wrapper's call (DDP runs ``module(*inputs)``) and the real ``forward`` for the calls
         ``compute_loss`` itself makes. Single-process and DeepSpeed runs (the engine forwards unknown attributes to the module)
-        keep the plain call."""
+        keep the plain call. With ``autocast_loss`` the call runs under ``accelerator.autocast()``."""
+        if getattr(self, "autocast_loss", False):      # (trainers built without __init__, as in the tests, have no flag)
+            with self.accelerator.autocast():
+                return self._compute_loss_call(batch)
+        return self._compute_loss_call(batch)
+
+    def _compute_loss_call(self, batch):
         if not isinstance(self.model, DistributedDataParallel):
             return self.model.compute_loss(batch)
         inner = self.model.module
@@ -503,7 +513,13 @@ class SynthScopeModelTrainer:
         ``model_last.pth``; the losses go to ``val_losses.json``. With ``select: accuracy`` the selected epoch is the
         first with the highest validation accuracy instead (AIDE's ``max_accuracy``; needs ``metrics=[real_accuracy,
         fake_accuracy]``, a balanced validation set makes it the plain accuracy), and the accuracies are logged to
-        ``val_losses.json`` as ``val_accuracy``. After
+        ``val_losses.json`` as ``val_accuracy``; ``select: multiclass_accuracy`` does the same with the pooled
+        ``multiclass_accuracy`` metric (argmax == label over all validation images, e.g. MoE-JEPA's three-way ``val/acc``;
+        needs ``metrics`` to contain ``multiclass_accuracy``). Off by default (0): ``early_stop_patience: N`` stops after
+        the epoch that makes N consecutive epochs without a strict improvement of the selection value (higher accuracy;
+        for ``select: loss`` a lower loss), Lightning's ``EarlyStopping(patience=N, min_delta=0)``; the count comes from
+        the stored history, so it survives a resume. ``max_grad_norm: x`` clips the gradient L2 norm to x before every
+        optimizer step (Lightning's ``gradient_clip_val``). After
         every epoch the full training state (model, optimizer, loss scaler, RNGs) is saved to ``<save_path>/train_state``,
         and a rerun with the same ``save_path`` resumes after the last finished epoch (runs longer than a job limit).
         With ``warmup_prefix: true`` the cosine starts after the warmup, from the peak lr (MAE-style "N warmup epochs,
@@ -526,8 +542,17 @@ class SynthScopeModelTrainer:
                                f"= effective batch {self.accelerator.num_processes * micro * accum}), "
                                f"lr {cfg.lr} -> {sched.min_lr} over {cfg.epochs} epochs")
         history, start = [], 0          # validation loss per epoch; None where it was not measured on this validation set
-        by_accuracy = str(sched.get("select", "loss")) == "accuracy"
-        accuracies = []                 # validation accuracy per epoch (select: accuracy)
+        select = str(sched.get("select", "loss"))
+        if select not in ("loss", "accuracy", "multiclass_accuracy"):
+            raise ValueError(f"timm_cosine select: {select!r}; expected loss, accuracy or multiclass_accuracy")
+        if select == "multiclass_accuracy" and "multiclass_accuracy" not in list(self.config.get("metrics", [])):
+            raise ValueError("timm_cosine select: multiclass_accuracy needs metrics to contain multiclass_accuracy")
+        by_accuracy = select != "loss"
+        accuracies = []                 # validation accuracy per epoch (select: accuracy / multiclass_accuracy)
+        patience = int(sched.get("early_stop_patience", 0))      # 0: no early stopping
+        clip = float(sched.get("max_grad_norm", 0.0))             # 0: no gradient clipping
+        # epochs since the last strict improvement of the selection value, from the history (so a resume keeps it)
+        stalled = lambda: self._epochs_without_improvement(accuracies if by_accuracy else history, maximize=by_accuracy)
         state_dir, log_path = f"{cfg.save_path}/train_state", f"{cfg.save_path}/val_losses.json"
         if cfg.save and os.path.isfile(f"{state_dir}/progress.json"):
             with open(f"{state_dir}/progress.json") as f:
@@ -540,6 +565,10 @@ class SynthScopeModelTrainer:
         measured = lambda: [v for v in history if v is not None]
         best = min(measured(), default=float("inf"))
         best_accuracy = max(accuracies, default=float("-inf"))
+        if patience and start and stalled() >= patience:
+            self.accelerator.print(f"Early stopping: the run already stopped after epoch {start - 1} "
+                                   f"({stalled()} epochs without improvement, patience {patience})")
+            start = cfg.epochs
         for epoch in range(start, cfg.epochs):
             self.model.train()
             self.optimizer.zero_grad()
@@ -552,6 +581,8 @@ class SynthScopeModelTrainer:
                     self.accelerator.backward(loss / accum)
                 total += loss.detach().item()
                 if at_step:
+                    if clip > 0:
+                        self.accelerator.clip_grad_norm_(self.model.parameters(), clip)
                     self.optimizer.step()
                     self.optimizer.zero_grad()
                     scheduler.step_update(epoch * n_iter + k)
@@ -569,7 +600,8 @@ class SynthScopeModelTrainer:
             self.accelerator.print(f"Epoch {epoch}, Val Loss: {val_loss:.4f} (best {history[best_epoch]:.4f} at epoch {best_epoch}), "
                                    f"Val Metrics: {val_metrics_dict}")
             if by_accuracy:
-                accuracies.append(self._val_accuracy(val_metrics_dict))
+                accuracies.append(self._val_accuracy(val_metrics_dict) if select == "accuracy"
+                                  else val_metrics_dict["multiclass_accuracy"])
                 improved = accuracies[-1] > best_accuracy        # strictly greater: the earliest of equal epochs, as AIDE
                 best_accuracy = max(accuracies)
                 best_epoch = accuracies.index(best_accuracy)
@@ -591,7 +623,23 @@ class SynthScopeModelTrainer:
                 if self.accelerator.is_main_process:
                     with open(f"{state_dir}/progress.json", "w") as f:
                         json.dump({"epoch": epoch, "val_loss": history, "val_accuracy": accuracies}, f)
+            if patience and stalled() >= patience:
+                self.accelerator.print(f"Early stopping after epoch {epoch}: {stalled()} epochs without improvement "
+                                       f"(patience {patience}), best epoch {best_epoch}")
+                break
         self.logger.finish()
+
+    @staticmethod
+    def _epochs_without_improvement(values, maximize):
+        """Consecutive epochs at the end of ``values`` without a strict improvement on the best value before them
+        (Lightning ``EarlyStopping`` with ``min_delta=0``: the first epoch always improves; None, not measured, never)."""
+        best, count = None, 0
+        for value in values:
+            if value is not None and (best is None or (value > best if maximize else value < best)):
+                best, count = value, 0
+            else:
+                count += 1
+        return count
 
     def train(self):
         timm_cosine = self.config.TrainerConfig.get("timm_cosine", None)

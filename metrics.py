@@ -24,6 +24,13 @@ class AIGIMetrics(torch.nn.Module):
             return torch.softmax(outputs, dim=1)[:, 1]
         return outputs
 
+    def _multiclass(self, key, outputs):
+        """The multiclass accuracy under ``key``, created on first use with the number of classes = ``outputs.shape[1]``."""
+        if key not in self.metrics_dict:
+            self.metrics_dict[key] = Accuracy(task="multiclass", num_classes=outputs.shape[1],
+                                              sync_on_compute=False).to(outputs.device)
+        return self.metrics_dict[key]
+
     def _get_metrics_dict(self):
         return self.metrics_dict
 
@@ -66,5 +73,13 @@ class AIGIMetrics(torch.nn.Module):
                         self.metrics_dict[f"{metric}_{model_id}"] = self.factory_dict[metric]().to(outputs.device)
                     if roc_auc_outputs.shape[0] > 0:
                         self.metrics_dict[f"{metric}_{model_id}"].update(self._fake_score(roc_auc_outputs), roc_auc_labels)
+            elif metric == "multiclass_accuracy":
+                # pooled over all samples: argmax == label (e.g. MoE-JEPA's three-way val/acc)
+                self._multiclass(metric, outputs).update(outputs.argmax(dim=1), labels)
+            elif metric == "class_accuracy":
+                # per folder id; with folder id = class (SID-Set) it is the per-class recall
+                for model_id in model_ids:
+                    mask = folder_ids == model_id
+                    self._multiclass(f"{metric}_{int(model_id)}", outputs).update(outputs[mask].argmax(dim=1), labels[mask])
             else:
                 raise ValueError(f"Invalid metric: {metric}")

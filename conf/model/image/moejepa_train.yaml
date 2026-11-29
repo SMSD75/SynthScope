@@ -1,0 +1,17 @@
+defaults:
+  - /model/image/moejepa@_here_     # @_here_: merged at this level (a bare entry would nest it under ModelConfig.model.image)
+  - _self_
+
+# MoE-JEPA trained with the official recipe (ALCOR-Lab-DIAG/MoE-JEPA train/train.py + model/model.py) on SID-Set: the
+# same model as conf/model/image/moejepa.yaml (inherited above), trained three-way (real / fully synthetic / tampered).
+# The served `moejepa` keeps conf/model/image/moejepa.yaml (binary forward()).
+# train_3way: compute_loss = CE on the three logits of forward_3way (the official training_step returns ce_only_loss).
+train_3way: true
+# train.py prepare_sidset (set_transform on BOTH train and validation): PIL RGB -> augment_transform (RandomHorizontalFlip
+# 0.5, RandomRotation 15, ColorJitter 0.2/0.2/0.2/0.1) -> preprocess_image (AutoVideoProcessor; the model repeats the
+# frame into the 4-frame clip). The validation images are augmented too, as in the official code.
+train_transform_list: [moejepa_augment, vjepa2_processor]
+val_transform_list: [moejepa_augment, vjepa2_processor]
+# Restated from moejepa.yaml (same value): readers that load this file alone with OmegaConf.load (registry.model_transform,
+# tests/test_model_transforms.py) do not resolve the defaults list.
+eval_transform_list: [vjepa2_processor]

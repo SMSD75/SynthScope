@@ -38,6 +38,7 @@ class SynthScopeMoEJEPAModel(nn.Module):
         super().__init__()
         cfg = config.ModelConfig
         self.num_frames = int(cfg.get("num_frames", 4))
+        self.train_3way = bool(cfg.get("train_3way", False))     # training recipe only (conf/model/image/moejepa_train.yaml)
         self.model = AutoModel.from_pretrained(str(cfg.get("backbone", BACKBONE)))
         hidden = self.model.config.hidden_size
         intermediate = int(getattr(self.model.config, "intermediate_size",     # 4096 for ViT-L (mlp_ratio 4)
@@ -83,6 +84,14 @@ class SynthScopeMoEJEPAModel(nn.Module):
         return torch.stack([logits[:, 0], torch.logsumexp(logits[:, 1:], dim=1)], dim=1)
 
     def compute_loss(self, batch):
+        """Cross-entropy. By default on the two binary logits of ``forward``. With ``ModelConfig.train_3way`` (the
+        training recipe, labels 0 real / 1 fully synthetic / 2 tampered) on the three official logits, which are also
+        the outputs: the official ``training_step`` computes a joint energy loss and the router load-balance aux loss
+        but returns ``ce_only_loss``, so only the plain three-way CE is optimised (the paper text says CE + 0.01 x
+        balance); this replicates the code."""
         images, labels, _folder_ids = batch
+        if self.train_3way:
+            logits = self.forward_3way(images)
+            return {"loss": self.criterion(logits, labels.long()), "outputs": logits}
         outputs = self.forward(images)
         return {"loss": self.criterion(outputs, labels.long()), "outputs": outputs}

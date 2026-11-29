@@ -8,7 +8,16 @@
   ``datasets`` Image decoding (EXIF transpose) and RGB conversion,
 * [C] ``moejepa_augment`` == the official ``augment_transform`` for the same torch seed (same PIL pixels),
 * [D] ``SIDSetTrainDatasetModule``: transforms from the model config, PIL -> moejepa_augment -> vjepa2_processor ->
-  ``[3, 256, 256]`` float (the processor stood in by a PIL -> tensor transform), the loaders' settings, prefetch.
+  ``[3, 256, 256]`` float (the processor stood in by a PIL -> tensor transform), the loaders' settings, prefetch,
+* [E] ``AIGIMetrics`` ``multiclass_accuracy`` / ``class_accuracy`` == sklearn accuracy / per-class recall,
+* [F] ``SynthScopeMoEJEPAModel.compute_loss`` (on a tiny random V-JEPA 2): ``train_3way`` -> CE of the three
+  ``forward_3way`` logits, outputs [B, 3]; default -> the binary forward, outputs [B, 2],
+* [G] the trainer's ``timm_cosine`` run with conf/trainer/image/moejepa.yaml: the lr of every optimizer step is HF
+  ``get_cosine_schedule_with_warmup``'s of the previous step; ``val_accuracy`` = the real ``multiclass_accuracy``,
+* [H] early stopping (patience 3, accuracy and loss), the earliest best epoch, resume keeps the count; [I] gradient
+  clipping == the clipped-gradient update; [J] ``autocast_loss`` autocasts compute_loss; [K] select errors,
+* [L] ``models.image.moejepa.export``: the official key filter, contiguous tensors, the release's metadata,
+* [M] ``repro/official_evals/moejepa_sidset_eval.py`` ``--ckpt`` / ``--degrade`` (a stand-in model; tag, JSON fields).
 
 Run: ``python tests/test_moejepa_recipe.py`` (plain asserts and a ``main()``, as the other tests; pytest, which the
 SynthScope env does not have, would collect the ``test_*`` functions too).
@@ -16,12 +25,14 @@ SynthScope env does not have, would collect the ``test_*`` functions too).
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 import re
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import huggingface_hub
@@ -29,17 +40,30 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import torch
+import torch.nn as nn
+import torch.nn.functional as F
 import torchvision.transforms as T
 import torchvision.transforms.functional as TF
+from accelerate import Accelerator
+from accelerate.state import AcceleratorState
 from omegaconf import OmegaConf
 from PIL import Image
+from safetensors import safe_open
+from sklearn.metrics import accuracy_score, recall_score
 from torch.utils.data import RandomSampler, SequentialSampler
+from transformers import VJEPA2Config, VJEPA2Model, get_cosine_schedule_with_warmup
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT)]
+sys.path[:0] = [str(ROOT), str(ROOT / "interface"), str(ROOT / "benchmark")]
 
 from dataset import SIDSetDataset, SIDSetTrainDataset, SIDSetTrainDatasetModule, SynthScopeModuleDict   # noqa: E402
+from bench_eval import parse_degrade                                                                     # noqa: E402
+from metrics import AIGIMetrics                                                                          # noqa: E402
+from models.image.moejepa import export as moejepa_export                                                # noqa: E402
+from models.image.moejepa import moejepa as moejepa_module                                               # noqa: E402
+from models.image.moejepa.moejepa import SynthScopeMoEJEPAModel                                          # noqa: E402
 from models.image.moejepa.preprocess import VJEPA2ImageTransform                                         # noqa: E402
+from trainer import SynthScopeModelTrainer                                                               # noqa: E402
 from transformations import AIGITransformations                                                          # noqa: E402
 
 try:                                    # HF datasets (not a SynthScope dependency): the official decoding, for [B]
@@ -328,6 +352,436 @@ def test_module() -> None:
           "shuffle / drop_last=False / workers settings")
 
 
+# --- Task 2: metrics, model loss, trainer, export, evaluation -------------------------------------------------------
+
+# A tiny randomly initialised V-JEPA 2 stands in for facebook/vjepa2-vitl-fpc64-256 (as tests/test_moejepa_smoke.py).
+TINY_VJEPA2 = VJEPA2Config(hidden_size=64, num_hidden_layers=4, num_attention_heads=2, mlp_ratio=4.0, crop_size=32,
+                           patch_size=16, frames_per_clip=4, tubelet_size=2, pred_hidden_size=32, pred_num_hidden_layers=1,
+                           pred_num_attention_heads=2, pred_num_mask_tokens=2)
+
+
+def tiny_moejepa(**model) -> SynthScopeMoEJEPAModel:
+    cfg = OmegaConf.create({"ModelConfig": {"model_type": "moejepa", **model}})
+    torch.manual_seed(0)
+    with mock.patch.object(moejepa_module.AutoModel, "from_pretrained", lambda name: VJEPA2Model(TINY_VJEPA2)):
+        return SynthScopeMoEJEPAModel(cfg)
+
+
+def test_metrics() -> None:
+    print("[E] multiclass_accuracy / class_accuracy == sklearn accuracy / per-class recall ...")
+    labels = torch.tensor([0, 0, 1, 1, 2, 2, 0, 2])
+    preds = torch.tensor([0, 1, 1, 1, 2, 0, 0, 1])
+    outputs = F.one_hot(preds, 3).float() * 3 + torch.randn(8, 3) * 0.1
+    metrics = AIGIMetrics(["multiclass_accuracy", "class_accuracy"])
+    metrics(outputs[:5], labels[:5], labels[:5])                # two batches: the values accumulate
+    metrics(outputs[5:], labels[5:], labels[5:])
+    got = {k: m.compute().item() for k, m in metrics.metrics_dict.items()}
+    assert set(got) == {"multiclass_accuracy", "class_accuracy_0", "class_accuracy_1", "class_accuracy_2"}, got
+    recall = recall_score(labels.numpy(), preds.numpy(), average=None)
+    assert abs(got["multiclass_accuracy"] - accuracy_score(labels.numpy(), preds.numpy())) < 1e-6
+    for c in range(3):
+        assert abs(got[f"class_accuracy_{c}"] - recall[c]) < 1e-6, (c, got, recall)
+    assert abs(got["multiclass_accuracy"] - 5 / 8) < 1e-6 and abs(got["class_accuracy_2"] - 1 / 3) < 1e-6
+    metrics._reset_metrics_dict()
+    metrics(outputs, labels, torch.zeros_like(labels))          # one folder: class_accuracy_0 = pooled accuracy
+    assert abs(metrics.metrics_dict["class_accuracy_0"].compute().item() - 5 / 8) < 1e-6
+    print(f"    pooled {got['multiclass_accuracy']:.3f}, per class "
+          f"{[round(got[f'class_accuracy_{c}'], 3) for c in range(3)]} (= sklearn)")
+
+
+def test_compute_loss() -> None:
+    print("[F] compute_loss: train_3way -> CE of the 3 logits; default -> binary forward ...")
+    images, labels = torch.randn(6, 3, 32, 32), torch.tensor([0, 1, 2, 2, 1, 0])
+    three = tiny_moejepa(train_3way=True).eval()
+    assert three.train_3way is True and tiny_moejepa().train_3way is False
+    with torch.no_grad():
+        out = three.compute_loss((images, labels, labels))
+        logits = three.forward_3way(images)
+    assert out["outputs"].shape == (6, 3) and torch.equal(out["outputs"], logits)
+    assert torch.allclose(out["loss"], F.cross_entropy(logits, labels)), (out["loss"], F.cross_entropy(logits, labels))
+    binary = tiny_moejepa(train_3way=False).eval()
+    binary.load_state_dict(three.state_dict())
+    with torch.no_grad():
+        out2 = binary.compute_loss((images, labels.clamp(max=1), labels))
+    assert out2["outputs"].shape == (6, 2) and torch.equal(out2["outputs"], binary(images))
+    assert torch.allclose(out2["loss"], F.cross_entropy(binary(images), labels.clamp(max=1)))
+    three.train()                                                # the loss trains the routers / routed experts
+    three.compute_loss((images, labels, labels))["loss"].backward()
+    grads = {n for n, p in three.named_parameters() if p.grad is not None and p.grad.abs().sum() > 0}
+    assert any(".mlp.router." in n for n in grads) and any(".mlp.routed_experts." in n for n in grads)
+    assert not any(".mlp.shared_expert." in n for n in grads) and "fc.weight" in grads
+    print(f"    3-way loss {out['loss'].item():.4f} = F.cross_entropy; binary outputs [6, 2]; grads reach routers / experts")
+
+
+class ToyThreeWay(nn.Module):
+    """A 3-way classifier with the model interface the trainer uses (``compute_loss``)."""
+
+    def __init__(self):
+        super().__init__()
+        torch.manual_seed(1)
+        self.fc = nn.Linear(4, 3)
+
+    def compute_loss(self, batch):
+        x, y, _ = batch
+        out = self.fc(x)
+        return {"loss": F.cross_entropy(out, y), "outputs": out}
+
+
+class ToyData:
+    """11 training / 6 validation samples (all 3 classes), batch 4, drop_last=False: 3 optimizer steps per epoch (the last one short)."""
+
+    def __init__(self):
+        g = torch.Generator().manual_seed(0)
+        x, y = torch.randn(17, 4, generator=g), torch.randint(0, 3, (17,), generator=g)
+        y[11:] = torch.arange(6) % 3                     # every class in the validation set
+        self.train, self.val = list(zip(x[:11], y[:11], y[:11])), list(zip(x[11:], y[11:], y[11:]))
+
+    def train_dataloader(self):
+        return torch.utils.data.DataLoader(self.train, batch_size=4, shuffle=True, drop_last=False)
+
+    def val_dataloader(self):
+        return torch.utils.data.DataLoader(self.val, batch_size=4, shuffle=False)
+
+    def test_dataloader(self):
+        return None
+
+
+def recipe_trainer_config(save_path: str, **timm):
+    cfg = OmegaConf.load(ROOT / "conf" / "trainer" / "image" / "moejepa.yaml")
+    cfg.pop("defaults")
+    cfg.save_path = save_path
+    for key, value in timm.items():
+        cfg.timm_cosine[key] = value
+    return OmegaConf.create({"TrainerConfig": cfg, "metrics": ["multiclass_accuracy", "class_accuracy"],
+                             "logger": {"type": None}})
+
+
+def test_trainer_schedule() -> None:
+    print("[G] trainer timm_cosine with conf/trainer/image/moejepa.yaml: lr per step = HF schedule one step late ...")
+    with tempfile.TemporaryDirectory() as tmp, \
+            mock.patch.object(SynthScopeModelTrainer, "_build_model", lambda self, config: ToyThreeWay()):
+        # early stopping off here: the schedule over all 20 epochs (checked in [H])
+        cfg = recipe_trainer_config(tmp, early_stop_patience=0)
+        trainer = SynthScopeModelTrainer(cfg, ToyData())
+        assert trainer.autocast_loss is True and trainer.optimizer.param_groups[0]["weight_decay"] == 0.05
+        lrs, step = [], trainer.optimizer.step
+        trainer.optimizer.step = lambda *a, **k: (lrs.append(trainer.optimizer.param_groups[0]["lr"]), step(*a, **k))[1]
+        val_metrics, val = [], trainer.val
+        trainer.val = lambda: (lambda r: (val_metrics.append(r[1]), r)[1])(val())
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            trainer.train()
+        with open(f"{tmp}/val_losses.json") as f:
+            record = json.load(f)
+    n_iter, epochs = 3, 20
+    total = n_iter * epochs
+    assert int(0.1 * total) == 2 * n_iter                         # HF warmup = 10% of the steps = the 2 warmup epochs
+    ref_opt = torch.optim.AdamW([nn.Parameter(torch.zeros(1))], lr=1e-5)
+    hf = get_cosine_schedule_with_warmup(ref_opt, num_warmup_steps=int(0.1 * total), num_training_steps=total)
+    want = []
+    for _ in range(total):
+        want.append(ref_opt.param_groups[0]["lr"])
+        ref_opt.step()
+        hf.step()
+    assert len(lrs) == total, len(lrs)
+    assert lrs[0] == 0.0 and want[0] == 0.0
+    for t in range(1, total):
+        assert abs(lrs[t] - want[t - 1]) <= 1e-12 + 1e-9 * want[t - 1], (t, lrs[t], want[t - 1])
+    assert abs(max(lrs) - 1e-5) < 1e-15 and lrs.index(max(lrs)) == 2 * n_iter + 1   # peak one step after HF's
+    accs = [m["multiclass_accuracy"] for m in val_metrics]
+    assert record["val_accuracy"] == accs and len(accs) == epochs and record["best_epoch"] == accs.index(max(accs))
+    assert all(set(m) == {"multiclass_accuracy", "class_accuracy_0", "class_accuracy_1", "class_accuracy_2"}
+               for m in val_metrics), val_metrics[0]
+    print(f"    {total} steps: lr(t) = HF lr(t - 1), peak 1e-5 at step {2 * n_iter + 1}, last {lrs[-1]:.2e}; "
+          f"val_accuracy = multiclass_accuracy, best epoch {record['best_epoch']}")
+
+
+class _Logger:
+    def log_metrics(self, *args, **kwargs):
+        pass
+
+    def finish(self):
+        pass
+
+
+class _Interrupted(Exception):
+    pass
+
+
+def scripted_trainer(save_path: str, values, select="multiclass_accuracy", patience=3, start=0, stop_at=None,
+                     epochs=None, save=True, clip=0.0, sgd_lr=0.1, accelerator=None):
+    """A trainer (no __init__) on ToyThreeWay whose validation returns ``values[start:]`` in order (accuracy or loss);
+    validation number ``stop_at`` raises ``_Interrupted`` (an interrupted job)."""
+    cfg = OmegaConf.create({"TrainerConfig": {
+        "epochs": epochs or len(values), "lr": sgd_lr, "save": save, "save_path": save_path,
+        "timm_cosine": {"warmup_epochs": 0, "warmup_lr": 0.0, "min_lr": sgd_lr, "grad_accum_steps": 1,
+                        "select": select, "early_stop_patience": patience, "max_grad_norm": clip, "log_every": 1000}},
+        "metrics": ["multiclass_accuracy"]})
+    trainer = SynthScopeModelTrainer.__new__(SynthScopeModelTrainer)
+    trainer.config = cfg
+    trainer.accelerator = accelerator or Accelerator(cpu=True)
+    model = ToyThreeWay()
+    optimizer = torch.optim.SGD(model.parameters(), lr=sgd_lr)
+    data = ToyData()
+    loader = torch.utils.data.DataLoader(data.train[:8], batch_size=4, shuffle=False)
+    trainer.model, trainer.optimizer, trainer.train_loader = trainer.accelerator.prepare(model, optimizer, loader)
+    trainer.global_step, trainer.logger, trainer.use_metrics = 0, _Logger(), False
+    calls = iter(range(start, 10 ** 6))
+    trainer.val_calls = 0
+
+    def val():
+        i = next(calls)
+        if stop_at is not None and i == stop_at:
+            raise _Interrupted()
+        trainer.val_calls += 1
+        if select == "loss":
+            return values[i], {}
+        return 1.0 - values[i], {"multiclass_accuracy": values[i]}
+
+    trainer.val = val
+    trainer.saved = []
+    trainer._save_model = lambda tag, path: trainer.saved.append(str(tag))
+    return trainer
+
+
+def run_quiet(trainer) -> str:
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):     # (stderr: progress bars)
+        trainer._train_with_timm_cosine(trainer.config.TrainerConfig.timm_cosine)
+    return out.getvalue()
+
+
+def test_early_stopping_and_resume() -> None:
+    print("[H] early stopping (patience 3), earliest best epoch, resume keeps the count ...")
+    # Lightning EarlyStopping(mode="max", patience=3, min_delta=0): 0.7 at epoch 2 ties (no improvement), epochs 2-4
+    # bring none -> stop after epoch 4; epochs 5-6 never run.
+    accs = [0.5, 0.7, 0.7, 0.6, 0.65, 0.9, 0.95]
+    f = SynthScopeModelTrainer._epochs_without_improvement
+    assert f([], True) == 0 and f([0.5], True) == 0 and f([0.5, 0.5], True) == 1 and f(accs[:5], True) == 3
+    assert f([None, 0.3], False) == 0 and f([0.3, None], False) == 1 and f([0.4, 0.4, 0.5], False) == 2
+    with tempfile.TemporaryDirectory() as tmp:
+        trainer = scripted_trainer(tmp, accs)
+        log = run_quiet(trainer)
+        assert trainer.val_calls == 5 and "Early stopping after epoch 4: 3 epochs without improvement" in log, log
+        assert trainer.saved == ["last", "0", "best", "last", "1", "best", "last", "last", "last"], trainer.saved
+        with open(f"{tmp}/val_losses.json") as fh:
+            record = json.load(fh)
+        assert record["val_accuracy"] == accs[:5] and record["best_epoch"] == 1, record
+        assert trainer.global_step == 5 * 2
+    with tempfile.TemporaryDirectory() as tmp:                    # select: loss, a strictly lower loss improves
+        losses = [0.5, 0.4, 0.45, 0.4, 0.41, 0.3]
+        trainer = scripted_trainer(tmp, losses, select="loss")
+        log = run_quiet(trainer)
+        assert trainer.val_calls == 5 and "Early stopping after epoch 4" in log, log
+    with tempfile.TemporaryDirectory() as tmp:                    # no early stopping without the option
+        trainer = scripted_trainer(tmp, accs, patience=0)
+        assert "Early stopping" not in run_quiet(trainer) and trainer.val_calls == 7
+    with tempfile.TemporaryDirectory() as tmp:                    # interrupted in epoch 3, then resumed twice
+        first = scripted_trainer(tmp, accs, stop_at=3)
+        try:
+            run_quiet(first)
+        except _Interrupted:
+            pass
+        else:
+            raise AssertionError("the scripted interruption did not happen")
+        with open(f"{tmp}/train_state/progress.json") as fh:
+            assert json.load(fh)["epoch"] == 2
+        second = scripted_trainer(tmp, accs, start=3)
+        log = run_quiet(second)
+        assert "Resuming after epoch 2" in log and second.val_calls == 2, (log, second.val_calls)
+        assert "Early stopping after epoch 4: 3 epochs without improvement" in log, log
+        with open(f"{tmp}/val_losses.json") as fh:
+            record = json.load(fh)
+        assert record["val_accuracy"] == accs[:5] and record["best_epoch"] == 1, record
+        third = scripted_trainer(tmp, accs, start=5)              # a rerun after the stop trains nothing
+        log = run_quiet(third)
+        assert third.val_calls == 0 and "already stopped after epoch 4" in log, log
+    print("    stops after epoch 4 (val acc and val loss), best epoch 1 (the earlier of a tie); "
+          "resumed run stops at the same epoch; a rerun after the stop trains nothing")
+
+
+def test_gradient_clipping() -> None:
+    print("[I] max_grad_norm: the update equals the clipped-gradient update ...")
+    lr, max_norm = 0.1, 0.05
+    with tempfile.TemporaryDirectory() as tmp:
+        trainer = scripted_trainer(tmp, [0.5], save=False, clip=max_norm, sgd_lr=lr)
+        trainer.train_loader = trainer.accelerator.prepare(
+            torch.utils.data.DataLoader(ToyData().train[:4], batch_size=4, shuffle=False))
+        model = trainer.accelerator.unwrap_model(trainer.model)
+        ref = ToyThreeWay()
+        ref.load_state_dict(model.state_dict())
+        x, y, f = (torch.stack(v) for v in zip(*ToyData().train[:4]))
+        ref.compute_loss((x, y, f))["loss"].backward()
+        norm = torch.nn.utils.clip_grad_norm_(ref.parameters(), max_norm)
+        assert norm > 4 * max_norm, norm                              # the clipping is active
+        want = {n: p.detach() - lr * p.grad for n, p in ref.named_parameters()}
+        run_quiet(trainer)
+        for n, p in model.named_parameters():
+            assert torch.allclose(p.detach(), want[n], atol=1e-7), (n, p, want[n])
+    with tempfile.TemporaryDirectory() as tmp:                        # without the option: the unclipped update
+        trainer = scripted_trainer(tmp, [0.5], save=False, clip=0.0, sgd_lr=lr)
+        trainer.train_loader = trainer.accelerator.prepare(
+            torch.utils.data.DataLoader(ToyData().train[:4], batch_size=4, shuffle=False))
+        model = trainer.accelerator.unwrap_model(trainer.model)
+        start = {n: p.detach().clone() for n, p in model.named_parameters()}
+        run_quiet(trainer)
+        moved = sum((p.detach() - start[n]).pow(2).sum() for n, p in model.named_parameters()).sqrt()
+        assert abs(moved - lr * norm) < 1e-6, (moved, lr * norm)
+    print(f"    grad norm {norm:.3f} -> clipped to {max_norm}: parameters = p - lr x clipped grad")
+
+
+class ToyHead(nn.Module):
+    """compute_loss through a method that is not forward (as MoE-JEPA's forward_3way), so accelerate's forward-only
+    autocast does not reach it."""
+
+    def __init__(self):
+        super().__init__()
+        self.fc = nn.Linear(4, 3)
+
+    def head(self, x):
+        return self.fc(x)
+
+    def compute_loss(self, batch):
+        out = self.head(batch[0])
+        return {"loss": F.cross_entropy(out.float(), batch[1]), "outputs": out}
+
+
+def test_autocast_loss() -> None:
+    print("[J] autocast_loss: compute_loss runs under the accelerator's bf16 autocast ...")
+    AcceleratorState._reset_state(True)
+    try:
+        accelerator = Accelerator(cpu=True, mixed_precision="bf16")
+        trainer = SynthScopeModelTrainer.__new__(SynthScopeModelTrainer)
+        trainer.accelerator, trainer.model = accelerator, accelerator.prepare(ToyHead())
+        batch = (torch.randn(2, 4), torch.tensor([0, 2]), torch.tensor([0, 2]))
+        assert trainer._compute_loss(batch)["outputs"].dtype == torch.float32        # no flag: fp32 outside forward
+        trainer.autocast_loss = True
+        assert trainer._compute_loss(batch)["outputs"].dtype == torch.bfloat16
+    finally:
+        AcceleratorState._reset_state(True)
+    print("    without the flag fp32 (accelerate autocasts forward only), with it bf16")
+
+
+def test_select_errors() -> None:
+    print("[K] select: multiclass_accuracy needs the metric; unknown select values are rejected ...")
+    with tempfile.TemporaryDirectory() as tmp:
+        trainer = scripted_trainer(tmp, [0.5])
+        trainer.config.metrics = ["real_accuracy", "fake_accuracy"]
+        with raises(ValueError, "needs metrics to contain multiclass_accuracy"):
+            run_quiet(trainer)
+        trainer = scripted_trainer(tmp, [0.5], select="multiclass_acc")
+        with raises(ValueError, "expected loss, accuracy or multiclass_accuracy"):
+            run_quiet(trainer)
+    print("    clear ValueErrors")
+
+
+def test_export() -> None:
+    print("[L] export: the official key filter, contiguous tensors, the release's metadata ...")
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = {"model.embeddings.patch.weight": torch.zeros(2, 2),
+                "model.encoder.layer.21.mlp.shared_expert.fc1.weight": torch.zeros(2),
+                "model.encoder.layer.21.mlp.router.weight": torch.ones(3, 2).t(),        # non-contiguous
+                "model.encoder.layer.21.mlp.routed_experts.0.fc1.weight": torch.ones(2),
+                "model.encoder.layer.20.mlp.fc1.weight": torch.zeros(2),
+                "pooler.w.weight": torch.ones(1, 2), "noise_stream.cnn.1.num_batches_tracked": torch.tensor(5),
+                "fc.weight": torch.ones(3, 2)}
+        assert not fake["model.encoder.layer.21.mlp.router.weight"].is_contiguous()
+        torch.save(fake, f"{tmp}/model_best.pth")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            moejepa_export.main(["--ckpt", f"{tmp}/model_best.pth", "--out", f"{tmp}/a.safetensors",
+                                 "--epoch", "14", "--global-step", "98445"])
+        assert "Saved 5 tensors" in out.getvalue(), out.getvalue()
+        with safe_open(f"{tmp}/a.safetensors", "pt") as fh:
+            keys, meta = set(fh.keys()), fh.metadata()
+            assert torch.equal(fh.get_tensor("model.encoder.layer.21.mlp.router.weight"), torch.ones(2, 3))
+        assert keys == {"model.encoder.layer.21.mlp.router.weight", "model.encoder.layer.21.mlp.routed_experts.0.fc1.weight",
+                        "pooler.w.weight", "noise_stream.cnn.1.num_batches_tracked", "fc.weight"}, keys
+        assert meta["epoch"] == "14" and meta["global_step"] == "98445"
+        release = ('{"num_experts": 6, "lr": 1e-05, "aux_loss_weight": 0.1, "router_temperature": 0.5, '
+                   '"weight_decay": 0.05, "train_last_n_layers": 3, "lambda_energy": 0.9, "unfreeze_last_n_blocks": 0, '
+                   '"pooling_strategy": "mil", "top_k": 2, "do_noise_stream": true, "out_classes": 3}')
+        assert meta["hyper_parameters"] == release, meta
+        moejepa_export.export(fake, f"{tmp}/b.safetensors")              # without --epoch / --global-step
+        with safe_open(f"{tmp}/b.safetensors", "pt") as fh:
+            assert set(fh.metadata()) == {"hyper_parameters"}
+        with raises(ValueError, "not a MoE-JEPA state dict"):
+            moejepa_export.export({"fc.weight": torch.ones(1)}, f"{tmp}/c.safetensors")
+        # a real (tiny) model: the export keeps exactly the tensors the engine does not rebuild (pretrained_prefixes)
+        model = tiny_moejepa(train_3way=True)
+        sd = model.state_dict()
+        exported = moejepa_export.export(sd, f"{tmp}/tiny.safetensors")
+        assert set(exported) == {k for k in sd if not k.startswith(model.pretrained_prefixes)}
+        fresh = tiny_moejepa()
+        missing, unexpected = fresh.load_state_dict(exported, strict=False)
+        assert not unexpected and all(k.startswith(fresh.pretrained_prefixes) for k in missing)
+    print(f"    kept 5 of 8 fake keys, metadata = the release's; tiny model: {len(exported)} of {len(sd)} tensors, "
+          "the rest = pretrained_prefixes")
+
+
+def load_eval_script():
+    spec = importlib.util.spec_from_file_location("moejepa_sidset_eval", ROOT / "repro" / "official_evals" / "moejepa_sidset_eval.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class _StandInThreeWay(nn.Module):
+    """Predicts the class from the image's mean red value (the test images encode their class there)."""
+
+    def forward_3way(self, x):
+        return F.one_hot((x[:, 0].mean((1, 2)) * 3).long().clamp(0, 2), 3).float()
+
+
+def test_eval_script() -> None:
+    print("[M] moejepa_sidset_eval.py --ckpt / --degrade (stand-in model) ...")
+    script = load_eval_script()
+    seen = []
+
+    def transform(image):
+        seen.append(np.asarray(image).copy())
+        return TF.to_tensor(image)
+
+    det = SimpleNamespace(_engine=SimpleNamespace(device="cpu", _get_model=lambda spec: _StandInThreeWay()),
+                          spec=SimpleNamespace(transform=transform))
+    loads = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root, repro = Path(tmp) / "SIDSet", Path(tmp) / "repro"
+        (repro / "bench_results").mkdir(parents=True)
+        originals = {}
+        for label, c in enumerate(CLASSES):
+            (root / "_sidset_test" / c).mkdir(parents=True)
+            arr = np.full((24, 32, 3), 40, np.uint8)
+            arr[..., 0] = int((label + 0.5) / 3 * 255)
+            Image.fromarray(arr).save(root / "_sidset_test" / c / "a.png")
+            originals[c] = Image.fromarray(arr)
+        with mock.patch.object(script, "REPRO", repro), \
+                mock.patch.object(script.synthscope, "load", lambda name, **kw: (loads.append((name, kw)), det)[1]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            script.main(["--root", str(root), "--ckpt", f"{tmp}/model_best.pth", "--degrade", "jpeg50", "--workers", "0"])
+        assert loads == [("moejepa", {"checkpoint": f"{tmp}/model_best.pth"})], loads
+        result = json.loads((repro / "bench_results" / "moejepa_sidset_3way_jpeg50.json").read_text())
+        assert result["tag"] == "moejepa_sidset_3way_jpeg50" and result["degrade"] == "jpeg50"
+        assert result["ckpt"] == str(Path(f"{tmp}/model_best.pth").resolve())
+        assert result["bf16"]["total"]["acc"] == 100.0 and result["fp32"]["total"]["acc"] == 100.0, result
+        want = [np.asarray(parse_degrade("jpeg50")(originals[c])) for c in CLASSES]
+        assert len(seen) == 3 and all(np.array_equal(a, b) for a, b in zip(seen, want))
+        line = json.loads((repro / "MASTER_RESULTS.jsonl").read_text().splitlines()[-1])
+        assert line["ckpt"] == result["ckpt"] and line["degrade"] == "jpeg50"
+        seen.clear()                                              # the default: the registry's checkpoint, no degradation
+        with mock.patch.object(script, "REPRO", repro), mock.patch.object(script, "get_engine", lambda: det._engine), \
+                mock.patch.object(script, "get_spec", lambda key: det.spec), \
+                mock.patch.object(script.synthscope, "load", lambda *a, **kw: loads.append(a)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            script.main(["--root", str(root), "--workers", "0"])
+        assert len(loads) == 1
+        result = json.loads((repro / "bench_results" / "moejepa_sidset_3way.json").read_text())
+        assert result["ckpt"] == "official moejepa_sidset.safetensors" and result["degrade"] is None
+        assert all(np.array_equal(a, np.asarray(originals[c])) for a, c in zip(seen, CLASSES))
+        assert "degrade" not in json.loads((repro / "MASTER_RESULTS.jsonl").read_text().splitlines()[-1])
+    print("    synthscope.load('moejepa', checkpoint=...), images degraded before the transform, tag _jpeg50, "
+          "ckpt / degrade in the JSON; default: registry checkpoint, tag moejepa_sidset_3way, images unchanged")
+
+
 def main() -> None:
     test_prepare_split_layout()
     test_prepare_split_idempotent_and_resumes()
@@ -336,6 +790,15 @@ def main() -> None:
     test_train_dataset_items()
     test_moejepa_augment_matches_official()
     test_module()
+    test_metrics()
+    test_compute_loss()
+    test_trainer_schedule()
+    test_early_stopping_and_resume()
+    test_gradient_clipping()
+    test_autocast_loss()
+    test_select_errors()
+    test_export()
+    test_eval_script()
     print("ALL MOE-JEPA RECIPE CHECKS PASSED")
 
 

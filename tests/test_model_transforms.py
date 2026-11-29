@@ -65,7 +65,7 @@ EXPECTED_SHAPES = {
     "dda": (3, 336, 336), "dinov2": (3, 224, 224), "dinov3": (3, 256, 256), "effort": (3, 224, 224),
     "effort_ufd": (3, 224, 224), "fat_former": (3, 224, 224), "ltf": (3, 3, 224, 224),
     "mirror": (3, 224, 224), "moejepa": (3, 256, 256), "npr": (3, 256, 256), "ns_net": (2, 3, 384, 384),
-    "omniaid": (3, 336, 336),
+    "moejepa_train": (3, 256, 256), "omniaid": (3, 336, 336),
     "omniaid_genimage": (3, 336, 336), "omniaid_v1": (3, 336, 336), "pgc": (3, 224, 224),
     "probe": (1, 3, 336, 336), "probe_resnet": (1, 3, 224, 224), "remot": (3, 336, 336), "safe": (3, 256, 256),
     "spai": (3, 200, 300), "vib_net": (3, 224, 224), "vib_net_official": (3, 224, 224), "vina": (3, 256, 256),
@@ -133,6 +133,15 @@ def write_pngs(directory: Path) -> list[Path]:
 
 def vjepa2_cached() -> bool:
     return isinstance(try_to_load_from_cache(VJEPA2, "video_preprocessor_config.json"), str)
+
+
+# Steps that take a PIL image only (VJEPA2ImageTransform reads img.mode); a train list with one is fed PIL by its loader
+# (sidset_train applies the transforms to PIL images), so the checks below feed it PIL too.
+PIL_ONLY = {"vjepa2_processor"}
+
+
+def needs_pil(names) -> bool:
+    return bool(PIL_ONLY & set(names))
 
 
 def runnable(path: Path) -> bool:
@@ -250,7 +259,8 @@ def test_split_ranks() -> None:
     for path in IMAGE_MODELS:
         if not runnable(path):
             continue
-        ranks = {split: tf(image.clone()).ndim for split, tf in zip(("train", "val", "test"), resolved(path))
+        feed = lambda split, tf: TF.to_pil_image(image) if split == "train" and needs_pil(tf.transform_list) else image.clone()
+        ranks = {split: tf(feed(split, tf)).ndim for split, tf in zip(("train", "val", "test"), resolved(path))
                  if tf is not None}
         assert len(set(ranks.values())) == 1, (path.stem, ranks)
     print(f"    {len(IMAGE_MODELS)} models")
@@ -265,7 +275,11 @@ def test_training_lists_on_tensor() -> None:
     lists += [(path, key, names) for path in sorted((CONF / "dataset" / "image").glob("*.yaml"))
               for key, names in transform_lists(path).items()]
     for path, key, names in lists:
-        x = AIGITransformations(names, pil_input=key != "train_transform_list")(noise_uint8())
+        if "vjepa2_processor" in names and not vjepa2_cached():
+            print(f"    {path.stem} {key}: skipped ({VJEPA2} processor not in the HF cache)")
+            continue
+        # a PIL-only list goes through PIL (pil_input), as its loader feeds it
+        x = AIGITransformations(names, pil_input=key != "train_transform_list" or needs_pil(names))(noise_uint8())
         assert isinstance(x, torch.Tensor), (path.stem, key, type(x))
         if "to_dtype" in names:
             assert x.is_floating_point() and torch.isfinite(x).all(), (path.stem, key, x.dtype)
