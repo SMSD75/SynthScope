@@ -527,6 +527,25 @@ _add(ModelSpec(
                          "OFFICIAL checkpoint (licence unclear: not in the zoo or on the Space). The image is cut into "
                          "224x224 patches at its own resolution and the patch logits are averaged.",
 ))
+# NS-Net: one detector, two released parts: the authors' checkpoint (CLIP ViT-L/14 + LoRA + head) and BLIP base, which
+# writes the captions whose CLIP text embeddings define the null space (a folder in the checkpoint dir, see aux_files).
+_add(ModelSpec(
+    key="ns_net", name="NS-Net", paper="Yan et al., IEEE TMM'26",
+    modality="image", predict_kind="bce", checkpoint="ns_net.pth", ckpt_kind="official_ns_net", weights="official",
+    # ns_net.pth = the official checkpoints/model_epoch_best.pth unchanged (authors' Google Drive folder, sha256
+    # e1b48142...25016ec9); it holds the full fine-tuned CLIP ViT-L/14 + LoRA + head (688 tensors, strict load), so no CLIP
+    # download. ns_net_blip/ = HF Salesforce/blip-image-captioning-base @ 82a3776 (BSD-3-Clause); the engine passes it as
+    # ModelConfig.blip_path, and the model declares the captioner in pretrained_prefixes.
+    overrides=["model@ModelConfig=image/ns_net"],
+    aux_files={"ModelConfig.blip_path": "ns_net_blip"},
+    transform=model_transform("image/ns_net"),   # official eval: BLIP view + Patch-Selection 224 image, [2, 3, 384, 384]
+    notes="CLIP ViT-L/14 + LoRA on a 224 image of the 24 lowest- and 25 highest-entropy 32x32 patches; its features are "
+          "projected onto the null space of the CLIP text embeddings of the BLIP captions, then a linear head. Uses the "
+          "OFFICIAL checkpoint (licence unclear: not in the zoo or on the Space). The null space is built from the whole "
+          "batch of captions, so a score depends on the other images scored with it: the engine scores one image at a "
+          "time (a batch of 1) and the sampled frames of a video as one batch, the benchmarks use batch 32 like the "
+          "official test.",
+))
 # VINA: one model for images and videos. `vina` scores images (and, like every image detector, sampled frames of a video
 # with the mean P(fake)); `vina_video` is the official video protocol, so the paper's video benchmarks run through it.
 _VINA_NOTES = ("DINOv3 ViT-L/16 fine-tuned end to end with a linear head, trained on images and video frames together "
@@ -818,6 +837,10 @@ INPUT_NOTES: dict[str, tuple[str, str]] = {
                      "seen); an image with a side under 224 px is centered on a black 224×224 square instead (its "
                      "other side, if longer, is cut to the central 224 px). Each patch is scored and the scores are "
                      "averaged."),
+    "ns_net": ("Patch Selection 224 + BLIP caption", "The image is read at its own resolution. Its 32×32 patches are ranked "
+               "by spectral entropy; the 24 lowest and the 25 highest are shuffled and pasted into a black 224×224 image "
+               "(7×7 grid) that the detector sees. The original image, resized to 384×384, only goes to BLIP for the "
+               "caption. The shuffle is seeded by the image's pixels, so a score is repeatable."),
     "vina": ("Resize + center-crop 256 (bicubic)", "The shorter side is scaled to 256 px (bicubic) and the central "
              "256×256 square is used. The aspect ratio is kept; anything outside the square is not seen by the "
              "detector."),
@@ -869,6 +892,7 @@ _LINKS: dict[tuple[str, ...], tuple[str | None, str | None]] = {
     ("mirror",): (_AX + "2602.02222", None),             # the code repository is 404 since 2026-11-12
     ("vina", "vina_video"): (_AX + "2605.21977", _GH + "mgiant/VINA"),
     ("probe", "probe_resnet"): (_AX + "2605.24906", _GH + "Amamiya-C/PROBE-AIGI-Detection"),
+    ("ns_net",): (_AX + "2508.01248", _GH + "HorizonTEL/NS-Net"),
     ("veritaspp",): (_AX + "2607.27113", _GH + "EricTan7/VeritasPP"),
     ("adb_vlm", "adb_full"): (_AX + "2512.06746", _GH + "GzZning/Align-Dont-Blend"),
     ("fakevlm",): (_AX + "2503.14905", _GH + "opendatalab/FakeVLM"),

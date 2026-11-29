@@ -1,0 +1,28 @@
+{
+ "tag": "ns_net_deepfake",
+ "model": "ns_net",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "forensynths",
+ "data_root": "/ssdstore/ssalehi/SynthScope/CNNDetection/test",
+ "jpeg_fakes": null,
+ "n_generators": 1,
+ "means": {
+  "acc": 80.15,
+  "map": 96.13,
+  "mauroc": 95.14
+ },
+ "per_generator": {
+  "deepfake": {
+   "ap": 96.13,
+   "auroc": 95.14,
+   "real_acc": 99.04,
+   "fake_acc": 61.27,
+   "acc": 80.15
+  }
+ },
+ "date": "2026-11-28T16:26:43",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "5405 per-image records (key, sha1, label, prob) kept outside the repo"
+}

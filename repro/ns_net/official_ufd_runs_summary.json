@@ -1,0 +1,346 @@
+{
+ "bs32_crc32_pil": {
+  "protocol": {
+   "data": "<data>/universialfakedetection/test",
+   "benchmark": "ufd",
+   "select": null,
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
+   "bs": 32,
+   "seed_mode": "crc32",
+   "blip_proc": "pil",
+   "limit": null,
+   "workers": 8
+  },
+  "generators": {
+   "dalle": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "glide_100_10": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.85000000000001,
+    "ap": 99.91256920397439,
+    "r_acc": 99.9,
+    "f_acc": 97.8
+   },
+   "glide_100_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.0,
+    "ap": 99.79054109086779,
+    "r_acc": 99.9,
+    "f_acc": 96.1
+   },
+   "glide_50_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.4,
+    "ap": 99.82309090712425,
+    "r_acc": 99.9,
+    "f_acc": 96.89999999999999
+   },
+   "guided": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 92.65,
+    "ap": 99.38201655518142,
+    "r_acc": 99.9,
+    "f_acc": 85.39999999999999
+   },
+   "ldm_100": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200_cfg": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   }
+  },
+  "mean": {
+   "acc": 98.4625,
+   "ap": 99.86352721964349,
+   "r_acc": 99.9,
+   "f_acc": 97.025
+  }
+ },
+ "bs32_global_shuffle_pil": {
+  "protocol": {
+   "data": "<data>/universialfakedetection/test",
+   "benchmark": "ufd",
+   "select": null,
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
+   "bs": 32,
+   "seed_mode": "global",
+   "blip_proc": "pil",
+   "limit": null,
+   "workers": 8
+  },
+  "generators": {
+   "dalle": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.9,
+    "ap": 99.9996999998,
+    "r_acc": 99.9,
+    "f_acc": 99.9
+   },
+   "glide_100_10": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.15,
+    "ap": 99.94847148562982,
+    "r_acc": 99.9,
+    "f_acc": 98.4
+   },
+   "glide_100_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.0,
+    "ap": 99.771082494479,
+    "r_acc": 99.9,
+    "f_acc": 96.1
+   },
+   "glide_50_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.0,
+    "ap": 99.780844633218,
+    "r_acc": 99.9,
+    "f_acc": 96.1
+   },
+   "guided": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 92.85,
+    "ap": 99.34748867074038,
+    "r_acc": 99.9,
+    "f_acc": 85.8
+   },
+   "ldm_100": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 100.0,
+    "ap": 100.0,
+    "r_acc": 100.0,
+    "f_acc": 100.0
+   },
+   "ldm_200": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.9,
+    "ap": 100.0,
+    "r_acc": 99.8,
+    "f_acc": 100.0
+   },
+   "ldm_200_cfg": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   }
+  },
+  "mean": {
+   "acc": 98.46875,
+   "ap": 99.8559484104834,
+   "r_acc": 99.9,
+   "f_acc": 97.0375
+  }
+ },
+ "bs32_crc32_torchvision_blip": {
+  "protocol": {
+   "data": "<data>/universialfakedetection/test",
+   "benchmark": "ufd",
+   "select": null,
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
+   "bs": 32,
+   "seed_mode": "crc32",
+   "blip_proc": "tv",
+   "limit": null,
+   "workers": 8
+  },
+  "generators": {
+   "dalle": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "glide_100_10": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.85000000000001,
+    "ap": 99.91348262358697,
+    "r_acc": 99.9,
+    "f_acc": 97.8
+   },
+   "glide_100_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.0,
+    "ap": 99.7886840394765,
+    "r_acc": 99.9,
+    "f_acc": 96.1
+   },
+   "glide_50_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.4,
+    "ap": 99.81783978073547,
+    "r_acc": 99.9,
+    "f_acc": 96.89999999999999
+   },
+   "guided": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 92.65,
+    "ap": 99.36157992046365,
+    "r_acc": 99.9,
+    "f_acc": 85.39999999999999
+   },
+   "ldm_100": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200_cfg": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   }
+  },
+  "mean": {
+   "acc": 98.4625,
+   "ap": 99.86019829553283,
+   "r_acc": 99.9,
+   "f_acc": 97.025
+  }
+ },
+ "bs1_crc32_pil": {
+  "protocol": {
+   "data": "<data>/universialfakedetection/test",
+   "benchmark": "ufd",
+   "select": null,
+   "ckpt": "$SYNTHSCOPE_CKPT_DIR/ns_net.pth",
+   "blip": "$SYNTHSCOPE_CKPT_DIR/ns_net_blip",
+   "bs": 1,
+   "seed_mode": "crc32",
+   "blip_proc": "pil",
+   "limit": null,
+   "workers": 6
+  },
+  "generators": {
+   "dalle": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "glide_100_10": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.85000000000001,
+    "ap": 99.93462508847539,
+    "r_acc": 99.9,
+    "f_acc": 97.8
+   },
+   "glide_100_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.05,
+    "ap": 99.85761706391908,
+    "r_acc": 99.9,
+    "f_acc": 96.2
+   },
+   "glide_50_27": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 98.4,
+    "ap": 99.84795889832783,
+    "r_acc": 99.9,
+    "f_acc": 96.89999999999999
+   },
+   "guided": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 92.7,
+    "ap": 99.27019781928593,
+    "r_acc": 99.9,
+    "f_acc": 85.5
+   },
+   "ldm_100": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   },
+   "ldm_200_cfg": {
+    "n_real": 1000,
+    "n_fake": 1000,
+    "acc": 99.95,
+    "ap": 100.0,
+    "r_acc": 99.9,
+    "f_acc": 100.0
+   }
+  },
+  "mean": {
+   "acc": 98.475,
+   "ap": 99.86379985875104,
+   "r_acc": 99.9,
+   "f_acc": 97.05
+  }
+ }
+}

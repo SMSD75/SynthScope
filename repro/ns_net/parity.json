@@ -1,0 +1,174 @@
+{
+ "missing_outside_captioner": [],
+ "unexpected": [],
+ "raw_state_dict": {
+  "keys_equal": true,
+  "n": 688,
+  "all_tensors_equal": true
+ },
+ "merged_state_dict": {
+  "keys_equal": true,
+  "n_equal": 688,
+  "max_abs_diff": 0.0
+ },
+ "patch_view_equal": true,
+ "blip_view_equal": true,
+ "captions_equal": true,
+ "captions_batch_vs_single_official": 0,
+ "logit_batch_max_abs_diff": 0.0,
+ "logit_single_max_abs_diff": 0.0,
+ "official_batch_vs_single_max_abs_diff": 0.23281574249267578,
+ "verdict_agree": true,
+ "images": [
+  {
+   "path": "universialfakedetection/test/guided/1_fake/aadlygmazf.png",
+   "size": [
+    256,
+    256
+   ],
+   "caption": "a red balloon is hanging from a ceiling",
+   "official_logit": 7.610276222229004,
+   "synthscope_logit": 7.610276222229004
+  },
+  {
+   "path": "universialfakedetection/test/imagenet/0_real/aadlygmazf.JPEG",
+   "size": [
+    500,
+    375
+   ],
+   "caption": "a corn on a blue table",
+   "official_logit": -8.864542961120605,
+   "synthscope_logit": -8.864542961120605
+  },
+  {
+   "path": "universialfakedetection/test/laion/0_real/aadlygmazf.jpg",
+   "size": [
+    256,
+    256
+   ],
+   "caption": "a metal ball with a hole in the middle of it stock photo",
+   "official_logit": -8.833860397338867,
+   "synthscope_logit": -8.833860397338867
+  },
+  {
+   "path": "AIGCDetect/test/Midjourney/1_fake/000000_0_midjourney_100.png",
+   "size": [
+    1024,
+    1024
+   ],
+   "caption": "a large yellow fish swimming in the ocean",
+   "official_logit": 5.0994462966918945,
+   "synthscope_logit": 5.0994462966918945
+  },
+  {
+   "path": "AIGCDetect/test/ADM/1_fake/000000_0_adm_153.PNG",
+   "size": [
+    256,
+    256
+   ],
+   "caption": "a man holding a fish in his hands",
+   "official_logit": 8.27699089050293,
+   "synthscope_logit": 8.27699089050293
+  },
+  {
+   "path": "AIGCDetect/test/whichfaceisreal/0_real/000000_00000.jpeg",
+   "size": [
+    1024,
+    1024
+   ],
+   "caption": "a baby in a blue chair with a stuffed bear",
+   "official_logit": -8.707990646362305,
+   "synthscope_logit": -8.707990646362305
+  },
+  {
+   "path": "AIGCDetect/test/stylegan2/1_fake/000000_000000.png",
+   "size": [
+    512,
+    384
+   ],
+   "caption": "a silver car parked in a parking lot",
+   "official_logit": 8.863207817077637,
+   "synthscope_logit": 8.863207817077637
+  },
+  {
+   "path": "AIGIBench/test/FLUX1-dev/1_fake/FLUX1-dev_0.png",
+   "size": [
+    1024,
+    1024
+   ],
+   "caption": "a man with a backpack",
+   "official_logit": 8.27779483795166,
+   "synthscope_logit": 8.27779483795166
+  },
+  {
+   "path": "AIGIBench/test/SocialRF/0_real/image_0.png",
+   "size": [
+    1080,
+    1350
+   ],
+   "caption": "a street with a mountain in the background",
+   "official_logit": -8.953705787658691,
+   "synthscope_logit": -8.953705787658691
+  },
+  {
+   "path": "AIGIBench/test/CommunityAI/1_fake/communityAI_0.png",
+   "size": [
+    2048,
+    3616
+   ],
+   "caption": "a woman in a kimonog",
+   "official_logit": -9.010763168334961,
+   "synthscope_logit": -9.010763168334961
+  },
+  {
+   "path": "AIGIBench/test/Midjourney/1_fake/image_0.png",
+   "size": [
+    1024,
+    1024
+   ],
+   "caption": "a man with a beard",
+   "official_logit": 8.473640441894531,
+   "synthscope_logit": 8.473640441894531
+  },
+  {
+   "path": "ARForensics/test/Open_MAGVIT2/1_fake/class_0_sample_0.png",
+   "size": [
+    256,
+    256
+   ],
+   "caption": "a woman holding a fish in her hands",
+   "official_logit": 4.383152008056641,
+   "synthscope_logit": 4.383152008056641
+  },
+  {
+   "path": "ARForensics/test/VAR/0_real/ILSVRC2012_test_00000005.JPEG",
+   "size": [
+    500,
+    395
+   ],
+   "caption": "a television set sitting on a wooden floor",
+   "official_logit": -9.206793785095215,
+   "synthscope_logit": -9.206793785095215
+  },
+  {
+   "path": "CNNDetection/test/deepfake/1_fake/000_003_0040.png",
+   "size": [
+    269,
+    256
+   ],
+   "caption": "a man in a white hat and a black and white shirt",
+   "official_logit": 2.5535895824432373,
+   "synthscope_logit": 2.5535895824432373
+  },
+  {
+   "path": "CNNDetection/test/cyclegan/apple/0_real/n07740461_10011_real.png",
+   "size": [
+    256,
+    256
+   ],
+   "caption": "a red apple and a yellow apple",
+   "official_logit": -8.694560050964355,
+   "synthscope_logit": -8.694560050964355
+  }
+ ]
+}

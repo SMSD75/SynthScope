@@ -1,0 +1,73 @@
+{
+ "model": "ns_net",
+ "paper": "NS-Net: Decoupling CLIP Semantic Information through NULL-Space for Generalizable AI-Generated Image Detection (Yan, Wang, He, Li, Fu; IEEE TMM 2026, arXiv 2508.01248)",
+ "arxiv_id": "2508.01248",
+ "official_repo": "https://github.com/HorizonTEL/NS-Net",
+ "training_set_in_paper": "Only the released checkpoint (checkpoints/model_epoch_best.pth, authors' Google Drive folder) is evaluated; the training objective is ported but no SynthScope-trained checkpoint was produced, so there is no SynthScope_train number. Protocol: native resolution (no resize/crop), Patch Selection with the per-image crc32 shuffle, BLIP base captions (PIL preprocessing), batch 32 in bench_eval order (reals then fakes, sorted), threshold 0.5; R.Acc / F.Acc = accuracy on the real / fake images of a subset, acc = (R.Acc + F.Acc)/2 (equal to the pooled accuracy of the official validate.py on balanced subsets), AP = average precision; the null space is built per batch of 32, as in the official test. Tolerance for 'reproduced': 1.0 point per cell (repro/ns_net/compare.py).",
+ "benchmarks": [
+  {
+   "name": "UniversalFakeDetect (paper Table III, 8 diffusion / guided subsets)",
+   "datasets": [
+    "UniversalFakeDetect"
+   ],
+   "metric": "mean over the 8 subsets of accuracy (R.Acc + F.Acc)/2 at 0.5, and of AP; 1000 real + 1000 fake per subset",
+   "paper_number": {
+    "acc": 98.5,
+    "map": 99.9,
+    "note": "Table III means: R.Acc 99.9, F.Acc 97.0, Acc 98.5, AP 99.9."
+   },
+   "our_status": "official",
+   "our_number": {
+    "note": "98.46 acc / 99.86 AP / 99.81 AUROC; R.Acc 99.90, F.Acc 97.03 (paper 99.9 / 97.0 / 98.5 / 99.9); every one of the 8 subsets within 0.3 (F.Acc diff: guided +0.10, glide_50_27 +0.20, glide_100_10 -0.20, glide_100_27 -0.30, LDM / DALL-E +0.00). The official code (crc32 shuffle, PIL BLIP, batch 32) gives the same per-image probabilities as SynthScope on the whole set (max |diff| 0.0 over 16,000 scores). Tag ns_net_ufd; protocol: native resolution (no resize/crop), Patch Selection with the per-image crc32 shuffle, BLIP base captions (PIL preprocessing), batch 32 in bench_eval order (reals then fakes, sorted), threshold 0.5."
+   }
+  },
+  {
+   "name": "AIGCDetectBenchmark (paper Tables I/II, 17 columns incl. Deepfake)",
+   "datasets": [
+    "AIGCDetectBenchmark",
+    "CNNDetection"
+   ],
+   "metric": "Table I mAcc = mean over 18 columns (R.Acc + 17 F.Acc); Table II mAP = mean AP over the 17 columns; threshold 0.5",
+   "paper_number": {
+    "acc": 93.2,
+    "map": 99.2,
+    "note": "Table I: R.Acc 97.7, mAcc 93.2 (18 columns); Table II: mAP 99.2."
+   },
+   "our_status": "official",
+   "our_number": {
+    "note": "93.17 mAcc (18 columns) / 99.19 mAP; R.Acc 97.75 (17 columns incl. Deepfake; 97.67 over the 16 AIGCDetect folders; paper 97.7). Every F.Acc within 0.9 (largest: Midjourney -0.83, Deepfake +0.67) and every AP within 1 point except ADM, 98.04 vs the paper's 100.0: the authors' own log_test.log (official repo) reports ADM AP 97.9, so that paper cell disagrees with their log, not with SynthScope. The 16 GAN / diffusion columns come from the AIGCDetectBenchmark test folders (the extra sd_xl folder is not a paper column and is excluded; JSON means include it), the Deepfake column from the CNNDetection test set. Tags ns_net_aigcdetect, ns_net_deepfake; compare with repro/ns_net/compare.py (not the tag means)."
+   }
+  },
+  {
+   "name": "AIGIBench (paper Table IV, 15 of the 25 test subsets)",
+   "datasets": [
+    "AIGIBench"
+   ],
+   "metric": "Table IV Average = mean over Real + 15 F.Acc columns; threshold 0.5",
+   "paper_number": {
+    "acc": 87.0,
+    "note": "Table IV: Real 88.0, Average 87.0 (10 of the 25 AIGIBench test subsets are not in the table)."
+   },
+   "our_status": "official",
+   "our_number": {
+    "note": "87.03 Average (paper 87.0), Real 88.06 (88.0); every F.Acc within 0.6 (Infinite_ID +0.58, GLIDE +0.42). All 25 test subsets vs the authors' log_test.log: mean R.Acc / F.Acc / AP 88.27 / 66.53 / 83.04 vs 88.3 / 66.6 / 83.0. The benchmark was scored in two halves by --select (13 + 12 subsets, tags ns_net_aigibench_a, ns_net_aigibench_b) and is reported as one of 25 subsets."
+   }
+  },
+  {
+   "name": "ARForensics (paper Table V, 7 subsets)",
+   "datasets": [
+    "ARForensics"
+   ],
+   "metric": "mean over the 7 subsets of accuracy (R.Acc + F.Acc)/2 at 0.5, and of AP",
+   "paper_number": {
+    "acc": 98.3,
+    "map": 99.7,
+    "note": "Table V mean Acc 98.3, AP 99.7."
+   },
+   "our_status": "official",
+   "our_number": {
+    "note": "98.33 acc / 99.68 AP / 99.54 AUROC (paper 98.3 / 99.7); every subset within 0.2 of the paper (Open_MAGVIT2 91.36 vs 91.2, VAR 98.20 vs 98.1, Switti 99.79 vs 99.9, LlamaGen 99.20 vs 99.2). Tag ns_net_arforensics."
+   }
+  }
+ ]
+}

@@ -214,6 +214,15 @@ VAL = {
     ("probe_resnet", "SynthWildX"):      {"official": {"map": 83.88, "acc": 75.2, "auroc": 82.8}},
     ("probe_resnet", "WildRF"):          {"official": {"map": 89.45, "acc": 81.63, "auroc": 85.76}},
     ("probe_resnet", "AIGI-Bench"):      {"official": {"map": 79.8, "acc": 70.44, "auroc": 77.55}},
+    # NS-Net (IEEE TMM'26): the official checkpoint (no SynthScope-trained number). acc / mAP = the paper's aggregates recomputed
+    # by repro/ns_net/compare.py from repro/bench_results/ns_net_*.json (bench_eval, batch 32, threshold 0.5; acc = (R.Acc + F.Acc)/2):
+    # UFD = mean of the 8 subsets; AIGCDetect = Table I mAcc over 18 columns (R.Acc + 17 F.Acc, Deepfake from CNNDetection, the extra
+    # sd_xl folder excluded) and Table II mAP; AIGIBench = Table IV Average (Real + 15 F.Acc); ARForensics = mean of the 7 subsets.
+    # AUROC = the bench_eval mean over the same subsets (UFD, ARForensics only).
+    ("ns_net", "UniversalFakeDetect"):   {"official": {"map": 99.86, "acc": 98.46, "auroc": 99.81}},
+    ("ns_net", "AIGCDetectBenchmark"):   {"official": {"map": 99.19, "acc": 93.17}},
+    ("ns_net", "AIGIBench"):             {"official": {"acc": 87.03}},
+    ("ns_net", "ARForensics"):           {"official": {"map": 99.68, "acc": 98.33, "auroc": 99.54}},
     ("stall", "GenVideo"):               {"synthscope": {"map": 82.38, "auroc": 83.51, "acc": 56.88}},
     ("stall", "VideoFeedback"):          {"synthscope": {"map": 83.07, "auroc": 85.1, "acc": 62.12}},
     ("stall", "ComGenVid"):              {"synthscope": {"map": 82.59, "auroc": 84.0, "acc": 57.34}},

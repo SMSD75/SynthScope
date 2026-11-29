@@ -144,6 +144,9 @@ def _build_model(cfg):
     if model_type == "vina":
         from models.image.vina.vina import SynthScopeVINAModel
         return SynthScopeVINAModel(cfg)
+    if model_type == "ns_net":
+        from models.image.ns_net.ns_net import SynthScopeNSNetModel
+        return SynthScopeNSNetModel(cfg)
     if model_type == "probe":
         from models.image.probe.probe import SynthScopePROBEModel
         return SynthScopePROBEModel(cfg)

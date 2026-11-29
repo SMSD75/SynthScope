@@ -1,0 +1,70 @@
+{
+ "tag": "ns_net_arforensics",
+ "model": "ns_net",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/ARForensics/test",
+ "jpeg_fakes": null,
+ "n_generators": 7,
+ "means": {
+  "acc": 98.33,
+  "map": 99.68,
+  "mauroc": 99.54
+ },
+ "per_generator": {
+  "Infinity": {
+   "ap": 100.0,
+   "auroc": 100.0,
+   "real_acc": 99.98,
+   "fake_acc": 99.98,
+   "acc": 99.98
+  },
+  "Janus_Pro": {
+   "ap": 99.99,
+   "auroc": 99.99,
+   "real_acc": 99.93,
+   "fake_acc": 99.97,
+   "acc": 99.95
+  },
+  "LlamaGen": {
+   "ap": 99.92,
+   "auroc": 99.89,
+   "real_acc": 99.93,
+   "fake_acc": 98.47,
+   "acc": 99.2
+  },
+  "Open_MAGVIT2": {
+   "ap": 98.01,
+   "auroc": 97.14,
+   "real_acc": 99.9,
+   "fake_acc": 82.82,
+   "acc": 91.36
+  },
+  "RAR": {
+   "ap": 100.0,
+   "auroc": 100.0,
+   "real_acc": 99.92,
+   "fake_acc": 99.8,
+   "acc": 99.86
+  },
+  "Switti": {
+   "ap": 99.98,
+   "auroc": 99.97,
+   "real_acc": 99.88,
+   "fake_acc": 99.7,
+   "acc": 99.79
+  },
+  "VAR": {
+   "ap": 99.86,
+   "auroc": 99.81,
+   "real_acc": 99.95,
+   "fake_acc": 96.45,
+   "acc": 98.2
+  }
+ },
+ "date": "2026-11-28T11:40:20",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "84000 per-image records (key, sha1, label, prob) kept outside the repo"
+}
