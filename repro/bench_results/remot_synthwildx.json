@@ -1,0 +1,42 @@
+{
+ "tag": "remot_synthwildx",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/SynthWildX/test",
+ "jpeg_fakes": null,
+ "n_generators": 3,
+ "means": {
+  "acc": 90.0,
+  "map": 95.71,
+  "mauroc": 96.68
+ },
+ "per_generator": {
+  "dalle3": {
+   "ap": 95.31,
+   "auroc": 97.36,
+   "real_acc": 83.05,
+   "fake_acc": 98.72,
+   "acc": 90.89
+  },
+  "firefly": {
+   "ap": 95.94,
+   "auroc": 95.44,
+   "real_acc": 83.05,
+   "fake_acc": 93.02,
+   "acc": 88.04
+  },
+  "midjourney_v5": {
+   "ap": 95.89,
+   "auroc": 97.25,
+   "real_acc": 83.05,
+   "fake_acc": 99.08,
+   "acc": 91.07
+  }
+ },
+ "date": "2026-11-28T20:15:22",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "2539 per-image scores (bench_eval --per-image) kept outside the repository"
+}

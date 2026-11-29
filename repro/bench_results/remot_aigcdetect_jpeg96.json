@@ -1,0 +1,140 @@
+{
+ "tag": "remot_aigcdetect_jpeg96",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/AIGCDetect/test",
+ "jpeg_fakes": 96,
+ "n_generators": 17,
+ "means": {
+  "acc": 89.05,
+  "map": 95.95,
+  "mauroc": 95.53
+ },
+ "per_generator": {
+  "ADM": {
+   "ap": 92.28,
+   "auroc": 90.35,
+   "real_acc": 98.55,
+   "fake_acc": 59.92,
+   "acc": 79.23
+  },
+  "DALLE2": {
+   "ap": 95.22,
+   "auroc": 94.65,
+   "real_acc": 97.2,
+   "fake_acc": 70.2,
+   "acc": 83.7
+  },
+  "Glide": {
+   "ap": 98.41,
+   "auroc": 98.33,
+   "real_acc": 98.95,
+   "fake_acc": 79.42,
+   "acc": 89.18
+  },
+  "Midjourney": {
+   "ap": 97.3,
+   "auroc": 97.0,
+   "real_acc": 99.0,
+   "fake_acc": 73.2,
+   "acc": 86.1
+  },
+  "VQDM": {
+   "ap": 99.33,
+   "auroc": 99.24,
+   "real_acc": 98.62,
+   "fake_acc": 91.53,
+   "acc": 95.07
+  },
+  "biggan": {
+   "ap": 99.51,
+   "auroc": 99.43,
+   "real_acc": 98.05,
+   "fake_acc": 96.2,
+   "acc": 97.12
+  },
+  "cyclegan": {
+   "ap": 90.17,
+   "auroc": 91.8,
+   "real_acc": 87.96,
+   "fake_acc": 78.35,
+   "acc": 83.16
+  },
+  "gaugan": {
+   "ap": 99.55,
+   "auroc": 99.62,
+   "real_acc": 96.34,
+   "fake_acc": 98.84,
+   "acc": 97.59
+  },
+  "progan": {
+   "ap": 99.01,
+   "auroc": 99.05,
+   "real_acc": 89.97,
+   "fake_acc": 98.1,
+   "acc": 94.04
+  },
+  "sd_xl": {
+   "ap": 99.87,
+   "auroc": 99.88,
+   "real_acc": 97.5,
+   "fake_acc": 99.1,
+   "acc": 98.3
+  },
+  "stable_diffusion_v_1_4": {
+   "ap": 99.95,
+   "auroc": 99.94,
+   "real_acc": 98.72,
+   "fake_acc": 99.18,
+   "acc": 98.95
+  },
+  "stable_diffusion_v_1_5": {
+   "ap": 99.94,
+   "auroc": 99.93,
+   "real_acc": 98.93,
+   "fake_acc": 99.14,
+   "acc": 99.03
+  },
+  "stargan": {
+   "ap": 85.16,
+   "auroc": 82.5,
+   "real_acc": 99.6,
+   "fake_acc": 26.56,
+   "acc": 63.08
+  },
+  "stylegan": {
+   "ap": 92.65,
+   "auroc": 90.87,
+   "real_acc": 95.98,
+   "fake_acc": 73.01,
+   "acc": 84.49
+  },
+  "stylegan2": {
+   "ap": 92.8,
+   "auroc": 91.72,
+   "real_acc": 95.66,
+   "fake_acc": 73.18,
+   "acc": 84.42
+  },
+  "whichfaceisreal": {
+   "ap": 90.08,
+   "auroc": 89.69,
+   "real_acc": 93.3,
+   "fake_acc": 69.6,
+   "acc": 81.45
+  },
+  "wukong": {
+   "ap": 99.93,
+   "auroc": 99.93,
+   "real_acc": 99.03,
+   "fake_acc": 98.98,
+   "acc": 99.01
+  }
+ },
+ "date": "2026-11-28T22:53:17",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "152598 per-image scores (bench_eval --per-image) kept outside the repository"
+}

@@ -20,13 +20,14 @@ from models.image.mirror.preprocess import MirrorEvalTransform
 from models.image.moejepa.preprocess import VJEPA2ImageTransform
 from models.image.ns_net.preprocess import NSNetViews
 from models.image.probe.preprocess import ProbePad, SlidingPatches
+from models.image.remot.official.augmentations import TensorPerturbations
 from models.video.nsg_vd.preprocess import NSGVDFrame
 
 IMAGENET_MEAN, IMAGENET_STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 CLIP_MEAN, CLIP_STD = [0.48145466, 0.4578275, 0.40821073], [0.26862954, 0.26130258, 0.27577711]
 DINOV3_MEAN, DINOV3_STD = [0.430, 0.411, 0.296], [0.213, 0.156, 0.143]
 SQUARE_RESIZES = (224, 256, 336, 512)        # resize_<n>: both sides to n (aspect not kept)
-SHORT_RESIZES = (256, 384, 448)              # resize_short_<n>: shorter side to n
+SHORT_RESIZES = (256, 336, 384, 448)         # resize_short_<n>: shorter side to n
 CROPS = (224, 256, 336, 384, 448, 504)       # center_crop_<n> (zero-padded when the image is smaller)
 # The sized resize / crop names and their allowed sizes; a resize may end in "_bicubic" (default: bilinear).
 _SIZED = re.compile(r"(resize_short|resize|center_crop)_([1-9]\d*)(_bicubic)?")
@@ -260,6 +261,8 @@ class AIGITransformations:
             return v2.RandomCrop(size=(384, 384))
         elif transform_name == "random_crop_448":
             return v2.RandomCrop(size=(448, 448))
+        elif transform_name == "random_resized_crop_336_bicubic":   # ReMoT: official RandomResizedCrop, scale 0.8-1
+            return v2.RandomResizedCrop(336, scale=(0.8, 1.0), interpolation=v2.InterpolationMode.BICUBIC)
         elif transform_name == "random_crop_384_pad":
             return v2.RandomCrop(size=(384, 384), pad_if_needed=True)
         elif transform_name == "pad_random_crop_224":      # PGC: pad-then-crop 224 (official PadRandomCrop)
@@ -276,6 +279,10 @@ class AIGITransformations:
             # AIDE training: kornia Gaussian blur (3x3, sigma 0.1-3, p 0.1) then JPEG (QF 30-100, p 0.1) at native
             # resolution, as the official Perturbations; goes before aide_five_view_train.
             return AIDEPerturbation(transform_name.removeprefix("aide_"))
+        elif transform_name == "remot_perturb":
+            # ReMoT training: the official TensorPerturbations (a random resize round trip, then kornia blur / JPEG /
+            # noise in random order) on the float [3, H, W] image in [0, 1]; goes after to_dtype. Imports kornia.
+            return TensorPerturbations()
         elif transform_name == "aide_five_view":
             # AIDE native-resolution 5-view preprocessing: PIL/tensor -> [5,3,256,256] (DCT patch
             # selection at native res, then resize the selected patches). Must be the LAST transform.

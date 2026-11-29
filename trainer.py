@@ -26,6 +26,7 @@ from models.image.mirror.mirror import SynthScopeMIRRORModel
 from models.image.probe.probe import SynthScopePROBEModel, SynthScopePROBEResNetModel
 from models.image.vina.vina import SynthScopeVINAModel
 from models.image.ns_net.ns_net import SynthScopeNSNetModel
+from models.image.remot.remot import SynthScopeReMoTModel
 from models.video.d3.d3 import SynthScopeD3Model
 from models.video.split.split import SynthScopeSPLITModel
 from models.video.restrav.restrav import SynthScopeReStraVModel
@@ -135,6 +136,8 @@ class SynthScopeModelTrainer:
             return SynthScopeVINAModel(config)
         if model_type == "ns_net":
             return SynthScopeNSNetModel(config)
+        if model_type == "remot":
+            return SynthScopeReMoTModel(config)
         if model_type == "probe":
             return SynthScopePROBEModel(config)
         if model_type == "probe_resnet":

@@ -574,6 +574,19 @@ _add(ModelSpec(
     notes=_VINA_NOTES + "Videos: the official protocol - ffmpeg writes the clip as JPEG frames at 2 fps and the "
                         "central frame is scored with the image preprocessing (needs ffmpeg).",
 ))
+_add(ModelSpec(
+    key="remot", name="ReMoT", paper="Guo et al., arXiv 2611.34719",
+    modality="image", predict_kind="ce", checkpoint="remot.pth", ckpt_kind="official_remot", weights="official",
+    # remot.pth = the official remot-vitl16.pth unchanged (HF Yunncheng/ReMoT); it holds the frozen DINOv3 ViT-L/16 and
+    # the readout in the official shared layout (one backbone slot, one stored fusion query), so the gated DINOv3
+    # weights are not needed. Strict load, no remap (the engine takes raw["model"]).
+    overrides=["model@ModelConfig=image/remot"],
+    transform=model_transform("image/remot"),   # official eval: Resize(336, bicubic), crop 336, ToTensor (no norm)
+    notes="A frozen DINOv3 ViT-L/16 reads aligned RGB and wavelet (DWT) views of the image with staged joint "
+          "attention; two fusion queries read both streams and a linear head gives the verdict, so only 3,074 "
+          "parameters are trained (on GenImage SD v1.4). Short side resized to 336 (bicubic), center crop 336. Uses "
+          "the OFFICIAL checkpoint (DINOv3 License; not in the zoo or on the Space).",
+))
 # WaveRep: two released checkpoints. The demo README says G1 is trained on "a single generator" and G4 on "four generators"
 # (the demo's default); we infer the paper's Pyramid Flow detector (Tables 1-2) and its Table 5 set (+ CogVideoX 1.5,
 # Allegro, Open-Sora Plan).
@@ -844,6 +857,9 @@ INPUT_NOTES: dict[str, tuple[str, str]] = {
     "vina": ("Resize + center-crop 256 (bicubic)", "The shorter side is scaled to 256 px (bicubic) and the central "
              "256×256 square is used. The aspect ratio is kept; anything outside the square is not seen by the "
              "detector."),
+    "remot": ("Resize + center-crop 336 (bicubic)", "The shorter side is scaled to 336 px (bicubic) and the central "
+              "336×336 square is used. The aspect ratio is kept; anything outside the square is not seen by the "
+              "detector. The wavelet view is computed from that square."),
     "veritaspp": ("Native resolution (Qwen3-VL processor)", "As the official server loads it, the image is turned "
                   "upright by its EXIF orientation and any transparency is filled with white; then the whole image goes "
                   "to the vision-language model at its own resolution, resized only to a multiple of 32 px (between "
@@ -891,6 +907,7 @@ _LINKS: dict[tuple[str, ...], tuple[str | None, str | None]] = {
     ("bfree",): (_AX + "2412.17671", _GH + "grip-unina/B-Free"),
     ("mirror",): (_AX + "2602.02222", None),             # the code repository is 404 since 2026-11-12
     ("vina", "vina_video"): (_AX + "2605.21977", _GH + "mgiant/VINA"),
+    ("remot",): (_AX + "2611.34719", _GH + "yunncheng/ReMoT"),
     ("probe", "probe_resnet"): (_AX + "2605.24906", _GH + "Amamiya-C/PROBE-AIGI-Detection"),
     ("ns_net",): (_AX + "2508.01248", _GH + "HorizonTEL/NS-Net"),
     ("veritaspp",): (_AX + "2607.27113", _GH + "EricTan7/VeritasPP"),

@@ -198,6 +198,22 @@ VAL = {
     ("vina", "WildRF"):                  {"official": {"map": 99.41, "acc": 96.12, "auroc": 99.25}},
     ("vina", "AIGIBench"):               {"official": {"map": 97.33, "acc": 92.72, "auroc": 97.6}},
     ("vina", "RRDataset"):               {"official": {"map": 92.77, "acc": 82.89, "auroc": 91.69}},
+    # ReMoT (arXiv 2611.34719): the official remot-vitl16.pth only (no SynthScope-trained number: no training recipe is wired).
+    # acc = the paper's group metric from repro/bench_results/remot_*.json: bench_eval's mean balanced accuracy at 0.5 per
+    # subset, except EvalGEN (95.90 = the mean of the per-generator fake_acc) and Mirage-Test (84.11 = the mean of the Human /
+    # Animal / Object / Scene accuracies and Anime's fake_acc; bench_eval's own mean 83.97 uses Anime's balanced accuracy);
+    # mAP / mAUROC = the files' means (EvalGEN and Synthbuster against the 5,000 MSCOCO reals). GI-QF96 / AIGCB-QF96 = the
+    # full val split / the 17 subsets with the fakes JPEG q96; the 1,500-per-class bundle (remot_genimage_full_jpeg96) is its
+    # own reference row. Synthbuster uses MSCOCO reals, not the paper's RAISE-1k (the spec marks it "reference"). Chameleon not
+    # run. Jobs 305760, 305799, 305854, 305935.
+    ("remot", "GI-QF96"):                {"official": {"map": 98.24, "acc": 92.31, "auroc": 97.91}},
+    ("remot", "GenImage 1,500-per-class"): {"official": {"map": 97.44, "acc": 90.3, "auroc": 96.95}},
+    ("remot", "AIGCB-QF96"):             {"official": {"map": 95.95, "acc": 89.05, "auroc": 95.53}},
+    ("remot", "EvalGEN"):                {"official": {"map": 99.79, "acc": 95.9, "auroc": 99.61}},
+    ("remot", "Synthbuster"):            {"official": {"map": 98.45, "acc": 97.39, "auroc": 99.61}},
+    ("remot", "Mirage-Test"):            {"official": {"map": 86.66, "acc": 84.11, "auroc": 90.66}},
+    ("remot", "SynthWildX"):             {"official": {"map": 95.71, "acc": 90.0, "auroc": 96.68}},
+    ("remot", "WildRF"):                 {"official": {"map": 98.34, "acc": 94.17, "auroc": 98.97}},
     # PROBE (ICML'26): the two official checkpoints (probe = DINOv2 ViT-L/14 with registers, probe_resnet = ResNet-50); no
     # SynthScope-trained number (the training code is not released). acc / mAP / mauroc = bench_eval means over the paper's
     # subsets (repro/bench_results/<key>_<benchmark>.json; acc = mean balanced accuracy at 0.5 = the paper's metric).

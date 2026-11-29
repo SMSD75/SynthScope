@@ -1,0 +1,56 @@
+{
+ "tag": "remot_evalgen",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/EvalGEN/test",
+ "jpeg_fakes": null,
+ "n_generators": 5,
+ "means": {
+  "acc": 97.02,
+  "map": 99.79,
+  "mauroc": 99.61
+ },
+ "per_generator": {
+  "Flux": {
+   "ap": 99.44,
+   "auroc": 99.0,
+   "real_acc": 98.14,
+   "fake_acc": 88.54,
+   "acc": 93.34
+  },
+  "GoT": {
+   "ap": 99.85,
+   "auroc": 99.72,
+   "real_acc": 98.14,
+   "fake_acc": 97.67,
+   "acc": 97.9
+  },
+  "Infinity": {
+   "ap": 99.75,
+   "auroc": 99.51,
+   "real_acc": 98.14,
+   "fake_acc": 94.52,
+   "acc": 96.33
+  },
+  "NOVA": {
+   "ap": 99.98,
+   "auroc": 99.96,
+   "real_acc": 98.14,
+   "fake_acc": 99.45,
+   "acc": 98.79
+  },
+  "OmniGen": {
+   "ap": 99.93,
+   "auroc": 99.87,
+   "real_acc": 98.14,
+   "fake_acc": 99.33,
+   "acc": 98.74
+  }
+ },
+ "date": "2026-11-28T22:07:37",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "80298 per-image scores (bench_eval --per-image) kept outside the repository"
+}

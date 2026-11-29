@@ -1,0 +1,77 @@
+{
+ "tag": "remot_genimage_val100k_jpeg96",
+ "model": "remot",
+ "ckpt": "registry-default",
+ "model_config": null,
+ "benchmark": "pergen",
+ "data_root": "/ssdstore/ssalehi/SynthScope/GenImage_val_full/test",
+ "jpeg_fakes": 96,
+ "n_generators": 8,
+ "means": {
+  "acc": 92.31,
+  "map": 98.24,
+  "mauroc": 97.91
+ },
+ "per_generator": {
+  "adm": {
+   "ap": 92.28,
+   "auroc": 90.35,
+   "real_acc": 98.55,
+   "fake_acc": 59.92,
+   "acc": 79.23
+  },
+  "biggan": {
+   "ap": 98.76,
+   "auroc": 98.54,
+   "real_acc": 99.23,
+   "fake_acc": 84.52,
+   "acc": 91.88
+  },
+  "glide": {
+   "ap": 98.41,
+   "auroc": 98.33,
+   "real_acc": 98.95,
+   "fake_acc": 79.42,
+   "acc": 89.18
+  },
+  "midjourney": {
+   "ap": 97.3,
+   "auroc": 97.0,
+   "real_acc": 99.0,
+   "fake_acc": 73.2,
+   "acc": 86.1
+  },
+  "sdv1.4": {
+   "ap": 99.95,
+   "auroc": 99.94,
+   "real_acc": 98.72,
+   "fake_acc": 99.18,
+   "acc": 98.95
+  },
+  "sdv1.5": {
+   "ap": 99.94,
+   "auroc": 99.93,
+   "real_acc": 98.93,
+   "fake_acc": 99.14,
+   "acc": 99.03
+  },
+  "vqdm": {
+   "ap": 99.33,
+   "auroc": 99.24,
+   "real_acc": 98.62,
+   "fake_acc": 91.53,
+   "acc": 95.07
+  },
+  "wukong": {
+   "ap": 99.93,
+   "auroc": 99.93,
+   "real_acc": 99.03,
+   "fake_acc": 98.98,
+   "acc": 99.01
+  }
+ },
+ "date": "2026-11-29T01:02:30",
+ "synthscope_version": "0.1.0",
+ "gpu": "NVIDIA RTX A5000",
+ "per_image_note": "100000 per-image scores (bench_eval --per-image) kept outside the repository"
+}

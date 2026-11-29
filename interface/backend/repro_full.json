@@ -1701,6 +1701,98 @@
       "note": "Not run: no loader in SynthScope."
     }
   ],
+  "remot": [
+    {
+      "benchmark": "GI-QF96 (GenImage full val split, 100,000 images, fakes JPEG q96)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; fakes JPEG q96, reals untouched",
+      "paper": "acc=92.3",
+      "ours": "mAP=98.24 / acc=92.31 / AUROC=97.91 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=98.24 / acc=92.31 / AUROC=97.91",
+      "status": "official",
+      "note": "92.31 +- 7.19 (mAP 98.24): every subset within 0.05 of the paper (Midjourney 86.10, SD v1.4 98.95, SD v1.5 99.03, ADM 79.23, GLIDE 89.18, Wukong 99.01, VQDM 95.07, BigGAN 91.88). Real accuracy 98.55-99.23 on every subset. bench_eval --benchmark pergen --jpeg-fakes 96 on the full val split (tag remot_genimage_val100k_jpeg96, job 305854)."
+    },
+    {
+      "benchmark": "GenImage 1,500-per-class test bundle (fakes JPEG q96; reference only)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; fakes JPEG q96, reals untouched",
+      "paper": "\u2014",
+      "ours": "mAP=97.44 / acc=90.3 / AUROC=96.95 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=97.44 / acc=90.3 / AUROC=96.95",
+      "status": "reference",
+      "note": "90.30 +- 9.94 (mAP 97.44) on SynthScope's 1,500-per-class test bundle (--dataset genimage_full), a subsample, not the split the paper uses (tag remot_genimage_full_jpeg96, job 305760)."
+    },
+    {
+      "benchmark": "AIGCB-QF96 (AIGCDetectBenchmark, 17 subsets, 152,598 images, fakes JPEG q96)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; fakes JPEG q96, reals untouched",
+      "paper": "acc=89.1",
+      "ours": "mAP=95.95 / acc=89.05 / AUROC=95.53 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=95.95 / acc=89.05 / AUROC=95.53",
+      "status": "official",
+      "note": "89.05 +- 9.76 (mAP 95.95): every one of the 17 subsets within 0.06 of the paper (StarGAN 63.08, SDXL 98.30, WFR 81.45, ...). bench_eval --dataset aigcdetect --jpeg-fakes 96 (tag remot_aigcdetect_jpeg96, job 305760)."
+    },
+    {
+      "benchmark": "EvalGEN (5 generators, 55,298 fakes)",
+      "metric": "fake accuracy at 0.5, mean over generators",
+      "paper": "acc=96.3",
+      "ours": "mAP=99.79 / acc=95.9 / AUROC=99.61 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=99.79 / acc=95.9 / AUROC=99.61",
+      "status": "official",
+      "note": "95.90 +- 4.57 fake accuracy (mAP 99.79 against the 5,000 MSCOCO reals), -0.4: Flux 88.54 vs 91.1 (-2.6), GoT 97.67, Infinity 94.52, NOVA 99.45, OmniGen 99.33 (others within 0.7). bench_eval's own mean balanced accuracy is 97.02 (it includes the MSCOCO real accuracy 98.14) (tag remot_evalgen, job 305799)."
+    },
+    {
+      "benchmark": "Synthbuster (9 generators x 1,000 fakes, vs 5000 MSCOCO reals - not the paper's RAISE-1k)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets; reals: 5,000 MSCOCO val2017, different from the paper",
+      "paper": "acc=93.5",
+      "ours": "mAP=98.45 / acc=97.39 / AUROC=99.61 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=98.45 / acc=97.39 / AUROC=99.61",
+      "status": "reference",
+      "note": "97.39 +- 1.98 bAcc (mAP 98.45) with DIFFERENT REALS: 5,000 MSCOCO val2017 images (EvalGEN/Flux/0_real) instead of RAISE-1k (registration-gated), so this is not like-for-like. Fake accuracy: DALL-E 2 94.6, DALL-E 3 99.9, Firefly 89.1, GLIDE 92.1, Midjourney v5 96.2, SD 1.3 99.8, SD 1.4 99.8, SD 2 98.5, SDXL 99.8; MSCOCO real accuracy 98.14 (tag remot_synthbuster, job 305935)."
+    },
+    {
+      "benchmark": "Mirage-Test (5 categories)",
+      "metric": "accuracy (mean of Human / Animal / Object / Scene balanced + Anime fake accuracy)",
+      "paper": "acc=84.1",
+      "ours": "mAP=86.66 / acc=84.11 / AUROC=90.66 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=86.66 / acc=84.11 / AUROC=90.66",
+      "status": "official",
+      "note": "84.11 +- 3.72: every class accuracy within 0.03 of Table 4 (Human 89.76, Animal 83.24, Object 79.48, Scene 83.23, Anime fake accuracy 84.82). mAP / AUROC are the bench_eval means (which pair Anime with the other categories' reals). The unmodified official eval gives the same class accuracies (tag remot_mirage_test, jobs 305799, 305741)."
+    },
+    {
+      "benchmark": "SynthWildX (3 subsets, the 2,539 images still online)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
+      "paper": "acc=90.0",
+      "ours": "mAP=95.71 / acc=90.0 / AUROC=96.68 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=95.71 / acc=90.0 / AUROC=96.68",
+      "status": "official",
+      "note": "90.00 +- 1.70 (mAP 95.71): DALL-E 3 90.89, Firefly 88.04, Midjourney 91.07, all within 0.06 of the paper; 1,239 real / 1,300 fake of the original 2,000 fakes. The unmodified official eval gives the same (tag remot_synthwildx, jobs 305799, 305741)."
+    },
+    {
+      "benchmark": "WildRF (3 subsets, full test split)",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
+      "paper": "acc=94.2",
+      "ours": "mAP=98.34 / acc=94.17 / AUROC=98.97 (official wts)",
+      "ours_synthscope": "",
+      "ours_official": "mAP=98.34 / acc=94.17 / AUROC=98.97",
+      "status": "official",
+      "note": "94.17 +- 1.28 (mAP 98.34): Facebook 95.62, Reddit 93.20, Twitter 93.70, each within 0.1 of the paper; 1,251 real / 1,252 fake files (the official loader reads only png / jpg / jpeg / webp and finds 1054 / 1187) (tag remot_wildrf, jobs 305799, 305741)."
+    },
+    {
+      "benchmark": "Chameleon",
+      "metric": "balanced accuracy at 0.5 (mean of real and fake accuracy), mean over subsets",
+      "paper": "acc=90.2",
+      "ours": "",
+      "ours_synthscope": "",
+      "ours_official": "",
+      "status": "missing",
+      "note": "Not run: Chameleon is available by request only and has no loader in SynthScope."
+    }
+  ],
   "restrav": [
     {
       "benchmark": "A) VidProM vs image-based detectors (Table 2)",
