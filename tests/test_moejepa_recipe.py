@@ -759,8 +759,8 @@ def test_eval_script() -> None:
                 contextlib.redirect_stdout(io.StringIO()):
             script.main(["--root", str(root), "--ckpt", f"{tmp}/model_best.pth", "--degrade", "jpeg50", "--workers", "0"])
         assert loads == [("moejepa", {"checkpoint": f"{tmp}/model_best.pth"})], loads
-        result = json.loads((repro / "bench_results" / "moejepa_sidset_3way_jpeg50.json").read_text())
-        assert result["tag"] == "moejepa_sidset_3way_jpeg50" and result["degrade"] == "jpeg50"
+        result = json.loads((repro / "bench_results" / "moejepa_sidset_3way_model_best_jpeg50.json").read_text())
+        assert result["tag"] == "moejepa_sidset_3way_model_best_jpeg50" and result["degrade"] == "jpeg50"
         assert result["ckpt"] == str(Path(f"{tmp}/model_best.pth").resolve())
         assert result["bf16"]["total"]["acc"] == 100.0 and result["fp32"]["total"]["acc"] == 100.0, result
         want = [np.asarray(parse_degrade("jpeg50")(originals[c])) for c in CLASSES]
@@ -778,8 +778,9 @@ def test_eval_script() -> None:
         assert result["ckpt"] == "official moejepa_sidset.safetensors" and result["degrade"] is None
         assert all(np.array_equal(a, np.asarray(originals[c])) for a, c in zip(seen, CLASSES))
         assert "degrade" not in json.loads((repro / "MASTER_RESULTS.jsonl").read_text().splitlines()[-1])
-    print("    synthscope.load('moejepa', checkpoint=...), images degraded before the transform, tag _jpeg50, "
-          "ckpt / degrade in the JSON; default: registry checkpoint, tag moejepa_sidset_3way, images unchanged")
+    print("    synthscope.load('moejepa', checkpoint=...), images degraded before the transform, "
+          "tag _model_best_jpeg50, ckpt / degrade in the JSON; default: registry checkpoint, tag moejepa_sidset_3way, "
+          "images unchanged")
 
 
 def main() -> None:

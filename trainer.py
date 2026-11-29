@@ -46,6 +46,7 @@ from logger import build_logger
 from tqdm import tqdm
 
 class SynthScopeModelTrainer:
+    autocast_loss = False        # TrainerConfig.autocast_loss (set in __init__); the default for trainers built without it
     def __init__(self, config: DictConfig, dataset_module: AIGIDatasetModule):
         self.model = self._build_model(config)
         # TrainerConfig.sync_batchnorm: batch statistics over all processes' micro-batches (a recipe whose official
@@ -198,7 +199,7 @@ class SynthScopeModelTrainer:
         ``compute_loss`` on the wrapper's call (DDP runs ``module(*inputs)``) and the real ``forward`` for the calls
         ``compute_loss`` itself makes. Single-process and DeepSpeed runs (the engine forwards unknown attributes to the module)
         keep the plain call. With ``autocast_loss`` the call runs under ``accelerator.autocast()``."""
-        if getattr(self, "autocast_loss", False):      # (trainers built without __init__, as in the tests, have no flag)
+        if self.autocast_loss:
             with self.accelerator.autocast():
                 return self._compute_loss_call(batch)
         return self._compute_loss_call(batch)

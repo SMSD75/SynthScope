@@ -80,13 +80,16 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=0, help="images per class (0 = all)")
     ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--workers", type=int, default=8)
-    ap.add_argument("--tag", default=None, help="default: moejepa_sidset_3way, plus _<SPEC> with --degrade")
+    ap.add_argument("--tag", default=None, help="default: moejepa_sidset_3way, plus _<ckpt stem> with --ckpt and "
+                                                "_<SPEC> with --degrade")
     ap.add_argument("--ckpt", default=None, help="checkpoint override (default: the registry's official checkpoint)")
     ap.add_argument("--degrade", default=None, help="degradation applied to every image (bench_eval parse_degrade)")
     args = ap.parse_args(argv)
     degrade = parse_degrade(args.degrade) if args.degrade is not None else None
     if args.tag is None:
-        args.tag = "moejepa_sidset_3way" + (f"_{args.degrade}" if args.degrade is not None else "")
+        # a --ckpt run never takes the official result's tag
+        args.tag = ("moejepa_sidset_3way" + (f"_{Path(args.ckpt).stem}" if args.ckpt else "")
+                    + (f"_{args.degrade}" if args.degrade is not None else ""))
 
     if args.ckpt:            # as bench_eval --ckpt: a dedicated engine loads the given file
         det = synthscope.load("moejepa", checkpoint=args.ckpt)
