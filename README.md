@@ -347,14 +347,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ADD_DETECTOR.md](docs/ADD_DETEC
 
 ## 📚 Awesome AI-Generated Image and Video Detection
 
-[docs/CONFERENCE_PAPERS.md](docs/CONFERENCE_PAPERS.md) is a curated list of **264 peer-reviewed papers** on detecting AI-generated
+[docs/CONFERENCE_PAPERS.md](docs/CONFERENCE_PAPERS.md) is a curated list of **284 peer-reviewed papers** on detecting AI-generated
 images and videos (2020 onwards), grouped by venue and year, with first author, paper, arXiv and code links, and tags (`Image`,
 `Video`, `Benchmark`, `Localization`, `MLLM`); ✅ marks the detectors you can run in SynthScope. Every entry links to its official
 proceedings page or accepted OpenReview decision, [`tools/check_conference_list.py`](tools/check_conference_list.py) checks the
 list, and it is updated monthly. The web demo's **Papers** tab shows the same list with filters.
 
-**Per venue:** CVPR 56 · ICCV 14 · ECCV 17 · NeurIPS 46 · ICLR 16 · ICML 33 · AAAI 24 · IJCAI 7 · ACM MM 32 · KDD 2 · WACV 12 ·
-TPAMI 3 · IJCV 2.
+**Per venue:** CVPR 56 · ICCV 14 · ECCV 22 · NeurIPS 47 · ICLR 16 · ICML 33 · AAAI 24 · IJCAI 7 · ACM MM 37 · KDD 2 · WACV 20 ·
+TPAMI 3 · IJCV 3.
 
 ---
 

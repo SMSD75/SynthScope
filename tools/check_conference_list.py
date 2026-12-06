@@ -43,7 +43,7 @@ FIRST_YEAR = 2020
 ALLOWED_DOMAINS = {
     "CVPR": {"openaccess.thecvf.com"},
     "ICCV": {"openaccess.thecvf.com"},
-    "WACV": {"openaccess.thecvf.com"},
+    "WACV": {"openaccess.thecvf.com", "wacv.thecvf.com"},  # wacv.thecvf.com: accepted papers before CVF open access
     "ECCV": {"www.ecva.net", "ecva.net", "eccv.ecva.net"},
     "NeurIPS": {"proceedings.neurips.cc", "openreview.net", "neurips.cc"},
     "ICLR": {"openreview.net", "iclr.cc"},
