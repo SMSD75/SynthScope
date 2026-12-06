@@ -1,0 +1,55 @@
+{
+  "tag": "moejepa_trained_evalgen",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "model_config": null,
+  "benchmark": "pergen",
+  "data_root": "/ssdstore/ssalehi/SynthScope/EvalGEN/test",
+  "jpeg_fakes": null,
+  "n_generators": 5,
+  "means": {
+    "acc": 71.71,
+    "map": 94.02,
+    "mauroc": 87.93
+  },
+  "per_generator": {
+    "Flux": {
+      "ap": 98.05,
+      "auroc": 95.64,
+      "real_acc": 52.04,
+      "fake_acc": 98.35,
+      "acc": 75.19
+    },
+    "GoT": {
+      "ap": 98.33,
+      "auroc": 96.39,
+      "real_acc": 52.04,
+      "fake_acc": 99.17,
+      "acc": 75.6
+    },
+    "Infinity": {
+      "ap": 87.25,
+      "auroc": 75.25,
+      "real_acc": 52.04,
+      "fake_acc": 80.51,
+      "acc": 66.27
+    },
+    "NOVA": {
+      "ap": 88.26,
+      "auroc": 76.23,
+      "real_acc": 52.04,
+      "fake_acc": 79.86,
+      "acc": 65.95
+    },
+    "OmniGen": {
+      "ap": 98.22,
+      "auroc": 96.16,
+      "real_acc": 52.04,
+      "fake_acc": 99.09,
+      "acc": 75.56
+    }
+  },
+  "date": "2026-12-01T00:39:21",
+  "synthscope_version": "0.1.0",
+  "gpu": "NVIDIA RTX A5000"
+}

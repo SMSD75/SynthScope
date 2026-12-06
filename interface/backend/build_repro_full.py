@@ -62,15 +62,17 @@ VAL = {
     # UniversalFakeDetect (the paper's ProGAN-trained model; no checkpoint released): synthscope = trained in SynthScope with
     # the official recipe (experiments/image/effort_ufd.sh; job 276492, iteration 18000 = the official selection; eval job 278691,
     # tag effort_ufd_step18000_ufd19), 19 subsets, acc at 0.5.
-    # MoE-JEPA: official SID-Set checkpoint (no SynthScope-trained number). SID-Set acc = 3-way accuracy (the paper's
-    # metric, bf16 as the official test; job 270455) with the binary mAP/AUROC; the rest: balanced acc at 0.5.
-    ("moejepa", "SID-Set"):              {"official": {"map": 99.47, "acc": 96.37, "auroc": 99.41}},
-    ("moejepa", "RRDataset (released"):  {"official": {"map": 65.09, "acc": 59.67, "auroc": 64.17}},
-    ("moejepa", "SynthWildX"):           {"official": {"map": 83.81, "acc": 73.66, "auroc": 80.35}},
-    ("moejepa", "WildRF"):               {"official": {"map": 77.06, "acc": 68.19, "auroc": 73.5}},
-    ("moejepa", "BFree-Online"):         {"official": {"map": 91.79, "acc": 57.99, "auroc": 85.22}},
-    ("moejepa", "EvalGEN"):              {"official": {"map": 92.77, "acc": 70.85, "auroc": 86.43}},
-    ("moejepa", "RealChain"):            {"official": {"map": 71.74, "acc": 66.39, "auroc": 73.22}},
+    # MoE-JEPA: official SID-Set checkpoint = official; synthscope = trained in SynthScope with the official recipe
+    # (experiments/image/moejepa.sh; train job 306867, epoch 17 by validation accuracy; eval job 308201, tags moejepa_trained_*).
+    # SID-Set acc = 3-way accuracy (the paper's metric, bf16 as the official test; tags moejepa_sidset_3way, moejepa_trained_sidset_3way)
+    # with the binary mAP/AUROC (moejepa_sidset, moejepa_trained_sidset); the rest: balanced acc at 0.5.
+    ("moejepa", "SID-Set"):              {"official": {"map": 99.47, "acc": 96.37, "auroc": 99.41}, "synthscope": {"map": 99.51, "acc": 96.52, "auroc": 99.45}},
+    ("moejepa", "RRDataset (released"):  {"official": {"map": 65.09, "acc": 59.67, "auroc": 64.17}, "synthscope": {"map": 64.1, "acc": 58.98, "auroc": 61.93}},
+    ("moejepa", "SynthWildX"):           {"official": {"map": 83.81, "acc": 73.66, "auroc": 80.35}, "synthscope": {"map": 81.19, "acc": 70.97, "auroc": 76.84}},
+    ("moejepa", "WildRF"):               {"official": {"map": 77.06, "acc": 68.19, "auroc": 73.5}, "synthscope": {"map": 76.58, "acc": 68.46, "auroc": 73.05}},
+    ("moejepa", "BFree-Online"):         {"official": {"map": 91.79, "acc": 57.99, "auroc": 85.22}, "synthscope": {"map": 93.83, "acc": 70.26, "auroc": 86.94}},
+    ("moejepa", "EvalGEN"):              {"official": {"map": 92.77, "acc": 70.85, "auroc": 86.43}, "synthscope": {"map": 94.02, "acc": 71.71, "auroc": 87.93}},
+    ("moejepa", "RealChain"):            {"official": {"map": 71.74, "acc": 66.39, "auroc": 73.22}, "synthscope": {"map": 69.98, "acc": 64.27, "auroc": 71.27}},
     ("effort", "UniversalFakeDetect"):   {"synthscope": {"map": 99.2, "acc": 94.81, "auroc": 99.04}},
     ("effort", "GenImage"):              {"official": {"map": 99.37, "acc": 89.83, "auroc": 99.48}},
     ("effort", "SynthWildX"):            {"official": {"map": 61.2, "acc": 56.69, "auroc": 63.57}},

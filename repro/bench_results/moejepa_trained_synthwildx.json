@@ -1,0 +1,41 @@
+{
+  "tag": "moejepa_trained_synthwildx",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "model_config": null,
+  "benchmark": "pergen",
+  "data_root": "/ssdstore/ssalehi/SynthScope/SynthWildX/test",
+  "jpeg_fakes": null,
+  "n_generators": 3,
+  "means": {
+    "acc": 70.97,
+    "map": 81.19,
+    "mauroc": 76.84
+  },
+  "per_generator": {
+    "dalle3": {
+      "ap": 85.38,
+      "auroc": 83.42,
+      "real_acc": 85.47,
+      "fake_acc": 66.84,
+      "acc": 76.15
+    },
+    "firefly": {
+      "ap": 76.0,
+      "auroc": 69.31,
+      "real_acc": 85.47,
+      "fake_acc": 44.19,
+      "acc": 64.83
+    },
+    "midjourney_v5": {
+      "ap": 82.2,
+      "auroc": 77.79,
+      "real_acc": 85.47,
+      "fake_acc": 58.39,
+      "acc": 71.93
+    }
+  },
+  "date": "2026-11-30T23:12:08",
+  "synthscope_version": "0.1.0",
+  "gpu": "NVIDIA RTX A5000"
+}

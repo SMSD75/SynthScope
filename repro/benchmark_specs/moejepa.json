@@ -15,9 +15,9 @@
         "acc": 95.54,
         "note": "Paper Table 1: Real 91.61/93.06, Fully synthetic 99.98/99.67, Tampered 95.12/93.50, Total 95.54/94.21 (acc/F1)."
       },
-      "our_status": "official",
+      "our_status": "reproduced",
       "our_number": {
-        "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset)."
+        "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset). SynthScope_train: the official SID-Set recipe in SynthScope (experiments/image/moejepa.sh, train job 306867, epoch 17 selected by validation accuracy 97.96; eval job 308201, tags moejepa_trained_sidset_3way and moejepa_trained_sidset): 96.52 accuracy / 96.52 macro F1 in bf16 (fp32 96.56): Real 94.67/94.84, Fully synthetic 99.95/99.72, Tampered 94.94/94.99; binary mAP 99.51, AUROC 99.45, balanced acc 96.14. +0.98 vs the paper and +0.15 vs the released checkpoint (tolerance 1.0), every class within 0.4 of the release. With every test image JPEG-compressed at quality 95: 96.49 (the release 96.47), tags moejepa_trained_sidset_3way_jpeg95 and moejepa_sidset_3way_jpeg95. Trained weights are not uploaded."
       }
     },
     {
@@ -46,7 +46,7 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "59.67 (mAP 65.09): original 72.38, transfer 55.83, re-digitized 50.79."
+        "note": "59.67 (mAP 65.09): original 72.38, transfer 55.83, re-digitized 50.79. SynthScope_train: 58.98 (mAP 64.10): original 72.48, transfer 53.06, re-digitized 51.39 (tag moejepa_trained_rrdataset)."
       }
     },
     {
@@ -60,7 +60,7 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "73.66 (mAP 83.81)."
+        "note": "73.66 (mAP 83.81). SynthScope_train: 70.97 (mAP 81.19) (tag moejepa_trained_synthwildx)."
       }
     },
     {
@@ -74,7 +74,7 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "68.19 (mAP 77.06)."
+        "note": "68.19 (mAP 77.06). SynthScope_train: 68.46 (mAP 76.58) (tag moejepa_trained_wildrf)."
       }
     },
     {
@@ -88,7 +88,7 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "57.99 (mAP 91.79)."
+        "note": "57.99 (mAP 91.79). SynthScope_train: 70.26 (mAP 93.83) (tag moejepa_trained_bfree_online)."
       }
     },
     {
@@ -102,7 +102,7 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "70.85 balanced with MSCOCO reals (mAP 92.77); mean fake accuracy 90.76."
+        "note": "70.85 balanced with MSCOCO reals (mAP 92.77); mean fake accuracy 90.76. SynthScope_train: 71.71 balanced (mAP 94.02) (tag moejepa_trained_evalgen)."
       }
     },
     {
@@ -116,9 +116,9 @@
       },
       "our_status": "reference",
       "our_number": {
-        "note": "66.39 (mAP 71.74)."
+        "note": "66.39 (mAP 71.74). SynthScope_train: 64.27 (mAP 69.98) (tag moejepa_trained_realchain)."
       }
     }
   ],
-  "summary": "Official weights, exact parity (703/703 tensors, identical 3-way logits). Reproduces the paper's SID-Set table (96.37 vs 95.54 overall accuracy). The RRDataset model is not released."
+  "summary": "Official weights, exact parity (703/703 tensors, identical 3-way logits). Reproduces the paper's SID-Set table (96.37 vs 95.54 overall accuracy). Trained in SynthScope with the official recipe (experiments/image/moejepa.sh, job 306867): 96.52 overall accuracy, +0.98 vs the paper and +0.15 vs the released checkpoint. The RRDataset model is not released."
 }

@@ -1096,11 +1096,11 @@
       "benchmark": "SID-Set (test, 3-way, Table 1)",
       "metric": "3-way accuracy (overall) / macro F1",
       "paper": "acc=95.54",
-      "ours": "mAP=99.47 / acc=96.37 / AUROC=99.41 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=99.51 / acc=96.52 / AUROC=99.45 \u00b7 official mAP=99.47 / acc=96.37 / AUROC=99.41",
+      "ours_synthscope": "mAP=99.51 / acc=96.52 / AUROC=99.45",
       "ours_official": "mAP=99.47 / acc=96.37 / AUROC=99.41",
-      "status": "official",
-      "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset)."
+      "status": "reproduced",
+      "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset). SynthScope_train: the official SID-Set recipe in SynthScope (experiments/image/moejepa.sh, train\u2026"
     },
     {
       "benchmark": "RRDataset (Table 2, GenImage-pretrained + RRDataset-finetuned model)",
@@ -1116,61 +1116,61 @@
       "benchmark": "RRDataset (released SID-Set model)",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=65.09 / acc=59.67 / AUROC=64.17 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=64.1 / acc=58.98 / AUROC=61.93 \u00b7 official mAP=65.09 / acc=59.67 / AUROC=64.17",
+      "ours_synthscope": "mAP=64.1 / acc=58.98 / AUROC=61.93",
       "ours_official": "mAP=65.09 / acc=59.67 / AUROC=64.17",
       "status": "reference",
-      "note": "59.67 (mAP 65.09): original 72.38, transfer 55.83, re-digitized 50.79."
+      "note": "59.67 (mAP 65.09): original 72.38, transfer 55.83, re-digitized 50.79. SynthScope_train: 58.98 (mAP 64.10): original 72.48, transfer 53.06, re-digitized 51.39 (tag moejepa_trained_rrdataset)."
     },
     {
       "benchmark": "SynthWildX",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=83.81 / acc=73.66 / AUROC=80.35 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=81.19 / acc=70.97 / AUROC=76.84 \u00b7 official mAP=83.81 / acc=73.66 / AUROC=80.35",
+      "ours_synthscope": "mAP=81.19 / acc=70.97 / AUROC=76.84",
       "ours_official": "mAP=83.81 / acc=73.66 / AUROC=80.35",
       "status": "reference",
-      "note": "73.66 (mAP 83.81)."
+      "note": "73.66 (mAP 83.81). SynthScope_train: 70.97 (mAP 81.19) (tag moejepa_trained_synthwildx)."
     },
     {
       "benchmark": "WildRF",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=77.06 / acc=68.19 / AUROC=73.5 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=76.58 / acc=68.46 / AUROC=73.05 \u00b7 official mAP=77.06 / acc=68.19 / AUROC=73.5",
+      "ours_synthscope": "mAP=76.58 / acc=68.46 / AUROC=73.05",
       "ours_official": "mAP=77.06 / acc=68.19 / AUROC=73.5",
       "status": "reference",
-      "note": "68.19 (mAP 77.06)."
+      "note": "68.19 (mAP 77.06). SynthScope_train: 68.46 (mAP 76.58) (tag moejepa_trained_wildrf)."
     },
     {
       "benchmark": "BFree-Online",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=91.79 / acc=57.99 / AUROC=85.22 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=93.83 / acc=70.26 / AUROC=86.94 \u00b7 official mAP=91.79 / acc=57.99 / AUROC=85.22",
+      "ours_synthscope": "mAP=93.83 / acc=70.26 / AUROC=86.94",
       "ours_official": "mAP=91.79 / acc=57.99 / AUROC=85.22",
       "status": "reference",
-      "note": "57.99 (mAP 91.79)."
+      "note": "57.99 (mAP 91.79). SynthScope_train: 70.26 (mAP 93.83) (tag moejepa_trained_bfree_online)."
     },
     {
       "benchmark": "EvalGEN",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=92.77 / acc=70.85 / AUROC=86.43 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=94.02 / acc=71.71 / AUROC=87.93 \u00b7 official mAP=92.77 / acc=70.85 / AUROC=86.43",
+      "ours_synthscope": "mAP=94.02 / acc=71.71 / AUROC=87.93",
       "ours_official": "mAP=92.77 / acc=70.85 / AUROC=86.43",
       "status": "reference",
-      "note": "70.85 balanced with MSCOCO reals (mAP 92.77); mean fake accuracy 90.76."
+      "note": "70.85 balanced with MSCOCO reals (mAP 92.77); mean fake accuracy 90.76. SynthScope_train: 71.71 balanced (mAP 94.02) (tag moejepa_trained_evalgen)."
     },
     {
       "benchmark": "RealChain",
       "metric": "balanced accuracy",
       "paper": "\u2014",
-      "ours": "mAP=71.74 / acc=66.39 / AUROC=73.22 (official wts)",
-      "ours_synthscope": "",
+      "ours": "SynthScope mAP=69.98 / acc=64.27 / AUROC=71.27 \u00b7 official mAP=71.74 / acc=66.39 / AUROC=73.22",
+      "ours_synthscope": "mAP=69.98 / acc=64.27 / AUROC=71.27",
       "ours_official": "mAP=71.74 / acc=66.39 / AUROC=73.22",
       "status": "reference",
-      "note": "66.39 (mAP 71.74)."
+      "note": "66.39 (mAP 71.74). SynthScope_train: 64.27 (mAP 69.98) (tag moejepa_trained_realchain)."
     }
   ],
   "npr": [

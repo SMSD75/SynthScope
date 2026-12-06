@@ -1,0 +1,41 @@
+{
+  "tag": "moejepa_trained_rrdataset",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "model_config": null,
+  "benchmark": "pergen",
+  "data_root": "/ssdstore/ssalehi/SynthScope/RRDataset/test",
+  "jpeg_fakes": null,
+  "n_generators": 3,
+  "means": {
+    "acc": 58.98,
+    "map": 64.1,
+    "mauroc": 61.93
+  },
+  "per_generator": {
+    "original": {
+      "ap": 82.85,
+      "auroc": 78.79,
+      "real_acc": 85.61,
+      "fake_acc": 59.35,
+      "acc": 72.48
+    },
+    "redigital": {
+      "ap": 52.76,
+      "auroc": 50.5,
+      "real_acc": 87.07,
+      "fake_acc": 15.72,
+      "acc": 51.39
+    },
+    "transfer": {
+      "ap": 56.68,
+      "auroc": 56.5,
+      "real_acc": 87.55,
+      "fake_acc": 18.58,
+      "acc": 53.06
+    }
+  },
+  "date": "2026-12-01T02:18:33",
+  "synthscope_version": "0.1.0",
+  "gpu": "NVIDIA RTX A5000"
+}

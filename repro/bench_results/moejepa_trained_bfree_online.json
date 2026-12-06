@@ -1,0 +1,27 @@
+{
+  "tag": "moejepa_trained_bfree_online",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "model_config": null,
+  "benchmark": "pergen",
+  "data_root": "/ssdstore/ssalehi/SynthScope/BFreeOnline/test",
+  "jpeg_fakes": null,
+  "n_generators": 1,
+  "means": {
+    "acc": 70.26,
+    "map": 93.83,
+    "mauroc": 86.94
+  },
+  "per_generator": {
+    "viral": {
+      "ap": 93.83,
+      "auroc": 86.94,
+      "real_acc": 99.26,
+      "fake_acc": 41.26,
+      "acc": 70.26
+    }
+  },
+  "date": "2026-11-30T23:18:01",
+  "synthscope_version": "0.1.0",
+  "gpu": "NVIDIA RTX A5000"
+}

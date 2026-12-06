@@ -1,0 +1,50 @@
+{
+  "tag": "moejepa_trained_sidset_3way_jpeg95",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "benchmark": "sidset:3way",
+  "data_root": "/ssdstore/ssalehi/SynthScope/SIDSet",
+  "degrade": "jpeg95",
+  "n_images": {
+    "real": 20000,
+    "full_synthetic": 20000,
+    "tampered": 20000
+  },
+  "bf16": {
+    "real": {
+      "acc": 94.73,
+      "f1": 94.8
+    },
+    "full_synthetic": {
+      "acc": 99.91,
+      "f1": 99.74
+    },
+    "tampered": {
+      "acc": 94.84,
+      "f1": 94.93
+    },
+    "total": {
+      "acc": 96.49,
+      "f1": 96.49
+    }
+  },
+  "fp32": {
+    "real": {
+      "acc": 94.74,
+      "f1": 94.77
+    },
+    "full_synthetic": {
+      "acc": 99.91,
+      "f1": 99.74
+    },
+    "tampered": {
+      "acc": 94.75,
+      "f1": 94.89
+    },
+    "total": {
+      "acc": 96.47,
+      "f1": 96.47
+    }
+  },
+  "date": "2026-11-30T17:06:17"
+}

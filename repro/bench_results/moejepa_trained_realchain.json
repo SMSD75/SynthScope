@@ -1,0 +1,69 @@
+{
+  "tag": "moejepa_trained_realchain",
+  "model": "moejepa",
+  "ckpt": "/ssdstore/ssalehi/SynthScope/models/moejepa_train/moejepa_sidset_trained.safetensors",
+  "model_config": null,
+  "benchmark": "pergen",
+  "data_root": "/ssdstore/ssalehi/SynthScope/RealChain/test",
+  "jpeg_fakes": null,
+  "n_generators": 7,
+  "means": {
+    "acc": 64.27,
+    "map": 69.98,
+    "mauroc": 71.27
+  },
+  "per_generator": {
+    "Flux1": {
+      "ap": 93.53,
+      "auroc": 94.17,
+      "real_acc": 83.8,
+      "fake_acc": 89.9,
+      "acc": 86.85
+    },
+    "Hunyuan3": {
+      "ap": 74.72,
+      "auroc": 71.05,
+      "real_acc": 79.6,
+      "fake_acc": 51.2,
+      "acc": 65.4
+    },
+    "NanoBanana": {
+      "ap": 70.41,
+      "auroc": 71.78,
+      "real_acc": 77.4,
+      "fake_acc": 51.5,
+      "acc": 64.45
+    },
+    "QwenImage": {
+      "ap": 66.59,
+      "auroc": 69.72,
+      "real_acc": 80.1,
+      "fake_acc": 42.1,
+      "acc": 61.1
+    },
+    "SDv3.5": {
+      "ap": 74.79,
+      "auroc": 77.53,
+      "real_acc": 87.5,
+      "fake_acc": 45.2,
+      "acc": 66.35
+    },
+    "Seedream4": {
+      "ap": 64.57,
+      "auroc": 70.91,
+      "real_acc": 87.3,
+      "fake_acc": 31.2,
+      "acc": 59.25
+    },
+    "i2i": {
+      "ap": 45.26,
+      "auroc": 43.75,
+      "real_acc": 75.3,
+      "fake_acc": 17.7,
+      "acc": 46.5
+    }
+  },
+  "date": "2026-12-01T01:04:11",
+  "synthscope_version": "0.1.0",
+  "gpu": "NVIDIA RTX A5000"
+}
