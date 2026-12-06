@@ -56,7 +56,7 @@ dependencies = [
 # FastAPI + React web demo (interface/). Not imported by `import synthscope`.
 web = ["fastapi>=0.110", "uvicorn[standard]>=0.27", "python-multipart>=0.0.9"]
 # Training + dataset auto-download stack.
-train = ["wandb>=0.16", "gdown>=5", "albumentations==1.4.14", "albucore==0.0.16", "kornia==0.7.2"]   # albumentations: SPAI's official augmentations; kornia: AIDE's (aide_blur, aide_jpeg) and ReMoT's remot_perturb
+train = ["wandb>=0.16", "gdown>=5", "albumentations==1.4.14", "albucore==0.0.16", "kornia==0.7.2", "pyarrow"]   # albumentations: SPAI's official augmentations; kornia: AIDE's (aide_blur, aide_jpeg) and ReMoT's remot_perturb; pyarrow: MoE-JEPA's SID-Set parquet layout
 # Benchmark scripts (benchmark/bench_eval_video.py, benchmark/generator_bench.py): exact AUROC / AP on float64 logits.
 bench = ["scikit-learn>=1.0"]     # also a core dependency now (benchmark/bench_eval.py); kept so `.[bench]` keeps working
 # VLM detectors (predict_kind="vlm", e.g. veritaspp): LoRA adapters (peft) and the Qwen-VL image helpers. Pinned to the versions
@@ -69,7 +69,7 @@ dev = ["ruff>=0.4", "pytest>=7", "build>=1", "twine>=5"]
 all = [
     "fastapi>=0.110", "uvicorn[standard]>=0.27", "python-multipart>=0.0.9",
     "wandb>=0.16", "gdown>=5", "albumentations==1.4.14", "albucore==0.0.16", "kornia==0.7.2", "gradio>=4",
-    "scikit-learn>=1.0", "peft==0.21.3", "qwen-vl-utils==0.0.14",
+    "scikit-learn>=1.0", "peft==0.21.3", "qwen-vl-utils==0.0.14", "pyarrow",
 ]
 
 [project.urls]

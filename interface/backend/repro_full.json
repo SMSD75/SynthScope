@@ -1100,7 +1100,7 @@
       "ours_synthscope": "mAP=99.51 / acc=96.52 / AUROC=99.45",
       "ours_official": "mAP=99.47 / acc=96.37 / AUROC=99.41",
       "status": "reproduced",
-      "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset). SynthScope_train: the official SID-Set recipe in SynthScope (experiments/image/moejepa.sh, train\u2026"
+      "note": "Official checkpoint, bf16 as the official test: 96.37 accuracy / 96.37 macro F1 (fp32 96.38; tag moejepa_sidset_3way); binary mAP 99.47, AUROC 99.41. SynthScope_train (official recipe, experiments/image/moejepa.sh): 96.52 / 96.52 in bf16 (fp32 96.56), +0.98 over the paper, +0.15 over the release; within the repo tolerance (acc >= paper - 2.0). Binary mAP 99.51, AUROC 99.45."
     },
     {
       "benchmark": "RRDataset (Table 2, GenImage-pretrained + RRDataset-finetuned model)",

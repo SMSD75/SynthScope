@@ -23,11 +23,16 @@
 # synchronised BatchNorm), which is not the official setting. Plain accelerate (no DeepSpeed, whose repo config clips at
 # 1.0 and changes precision handling), pinned by an explicit minimal config file + flags (ACC_ARGS), independent of the
 # host's default accelerate config. A rerun with the same SAVE resumes after the last finished epoch.
-# Evaluate (E = best_epoch in $SAVE/val_losses.json):
-#   python repro/official_evals/moejepa_sidset_eval.py --root $DATA --ckpt $SAVE/model_best.pth --tag moejepa_sidset_3way_trained
-#   python benchmark/bench_eval.py --model moejepa --ckpt $SAVE/model_best.pth --dataset <name>          (binary benchmarks)
+# Export, then evaluate the exported checkpoint (E = best_epoch in $SAVE/val_losses.json; the SID-Set test split is
+# laid out under $DATA/_sidset_test):
 #   python -m models.image.moejepa.export --ckpt $SAVE/model_best.pth --out $SAVE/moejepa_sidset_trained.safetensors \
 #       --epoch E --global-step $(( (E + 1) * 6563 ))                                                     (release format)
+#   python repro/official_evals/moejepa_sidset_eval.py --root $DATA --ckpt $SAVE/moejepa_sidset_trained.safetensors \
+#       --tag moejepa_trained_sidset_3way                                                                 (three-way, Table 1)
+#   python repro/official_evals/moejepa_sidset_eval.py --root $DATA --ckpt $SAVE/moejepa_sidset_trained.safetensors \
+#       --degrade jpeg95 --tag moejepa_trained_sidset_3way_jpeg95                                         (JPEG-95 check)
+#   python benchmark/bench_eval.py --model moejepa --ckpt $SAVE/moejepa_sidset_trained.safetensors --dataset <name> \
+#       --tag moejepa_trained_<name>                                                                      (binary benchmarks)
 set -eo pipefail
 export HF_HOME=${HF_HOME:-/ssdstore/ssalehi/.cache/huggingface}
 export TORCH_HOME=${TORCH_HOME:-/ssdstore/ssalehi/.cache/torch}

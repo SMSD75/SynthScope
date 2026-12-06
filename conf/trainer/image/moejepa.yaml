@@ -30,7 +30,7 @@ weight_decay: 0.05
 label_smoothing: 0.0
 seed: 9999
 save: true
-save_path: /nvmestore/ssalehi/SynthScope/models/moejepa
+save_path: /ssdstore/ssalehi/SynthScope/models/moejepa
 autocast_loss: true
 warmup:
   mode: "off"              # quoted: a bare off is YAML boolean False

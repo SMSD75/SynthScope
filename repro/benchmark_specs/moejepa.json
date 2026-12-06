@@ -17,7 +17,7 @@
       },
       "our_status": "reproduced",
       "our_number": {
-        "note": "96.37 accuracy / 96.37 macro F1 with the official checkpoint in bf16 as the official test (fp32: 96.38): Real 94.59/94.62, Fully synthetic 99.95/99.74, Tampered 94.58/94.74 (tag moejepa_sidset_3way, job 270455). Binary (1 - P(real)): mAP 99.47, AUROC 99.41, balanced acc 95.96 (tag moejepa_sidset). SynthScope_train: the official SID-Set recipe in SynthScope (experiments/image/moejepa.sh, train job 306867, epoch 17 selected by validation accuracy 97.96; eval job 308201, tags moejepa_trained_sidset_3way and moejepa_trained_sidset): 96.52 accuracy / 96.52 macro F1 in bf16 (fp32 96.56): Real 94.67/94.84, Fully synthetic 99.95/99.72, Tampered 94.94/94.99; binary mAP 99.51, AUROC 99.45, balanced acc 96.14. +0.98 vs the paper and +0.15 vs the released checkpoint (tolerance 1.0), every class within 0.4 of the release. With every test image JPEG-compressed at quality 95: 96.49 (the release 96.47), tags moejepa_trained_sidset_3way_jpeg95 and moejepa_sidset_3way_jpeg95. Trained weights are not uploaded."
+        "note": "Official checkpoint, bf16 as the official test: 96.37 accuracy / 96.37 macro F1 (fp32 96.38; tag moejepa_sidset_3way); binary mAP 99.47, AUROC 99.41. SynthScope_train (official recipe, experiments/image/moejepa.sh): 96.52 / 96.52 in bf16 (fp32 96.56), +0.98 over the paper, +0.15 over the release; within the repo tolerance (acc >= paper - 2.0). Binary mAP 99.51, AUROC 99.45."
       }
     },
     {

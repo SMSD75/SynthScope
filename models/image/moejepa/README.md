@@ -68,6 +68,8 @@ Deliberate choices:
   run on that noisy validation accuracy.
 - **SID-Set train and validation are laid out once as an image tree** (the bytes verbatim, decoded with the Hugging Face
   `datasets` EXIF handling) and read from disk after that.
+  Training decodes like HF `datasets` (EXIF orientation applied); the test-set evaluation reads the files with PIL
+  without EXIF transposition, as SynthScope's other loaders do.
 - **bf16 autocast covers the whole loss computation** (`TrainerConfig.autocast_loss`), as Lightning's `bf16-mixed` does.
 - **One fixed seed (9999) and one run.** No seed variance was measured.
 
@@ -82,9 +84,10 @@ It is exported with `python -m models.image.moejepa.export --epoch 17 --global-s
 116 tensors (154.5M parameters), the released key set. (The released checkpoint's own metadata says epoch 14, global
 step 98445.)
 
-Protocol, fixed before the run: SID-Set test split (60,000 images), the paper's Table 1 metrics, bf16 autocast as the
-official `test.py`; evaluation job 308201. Tolerance: total three-way accuracy within 1.0 point of the paper and of the
-released checkpoint.
+Protocol: SID-Set test split (60,000 images), the paper's Table 1 metrics, bf16 autocast as the official `test.py`
+(the verdict uses bf16); evaluation job 308201. The repo tolerance is acc >= paper - 2.0 (`repro/RESULTS_SUMMARY.md`).
+The total is 96.52 in bf16 (+0.98 over the paper's 95.54) and 96.56 in fp32 (+1.02), both above the paper and within 0.2
+of the released checkpoint (96.37 bf16 / 96.38 fp32).
 
 | SID-Set test (accuracy / F1) | Paper | SynthScope_official | SynthScope_train |
 |---|---|---|---|
@@ -108,7 +111,7 @@ Robustness check, every test image JPEG-compressed at quality 95 (`--degrade jpe
 | SynthScope_train, JPEG 95 | 96.49 / 96.49 | 94.73 | 99.91 | 94.84 |
 
 In bf16 the total moves by -0.03 (trained) and +0.10 (released); in fp32 the totals are 96.42 (released) and 96.47
-(trained). The trained model does not depend on the images' compression format.
+(trained). Both checkpoints are stable under JPEG-95 recompression (total within 0.1).
 
 Binary SID-Set (`bench_eval --dataset sidset`, P(fake) = 1 - P(real), threshold 0.5; balanced accuracy / mAP / AUROC):
 

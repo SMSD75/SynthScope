@@ -276,6 +276,22 @@ def test_train_dataset_items() -> None:
         assert [f"{CLASSES[label]}/{p.name}" for p, label in small.samples] == first_two
         with raises(ValueError):
             SIDSetTrainDataset(root, "test", transform=None)
+        # the tree is checked: missing dir -> hint; no/stale .complete (full run) -> error; smoke run needs no marker
+        with raises(RuntimeError, "DatasetConfig.prefetch=true"):
+            SIDSetTrainDataset(root, "validation", transform=None)
+        with raises(RuntimeError, "DatasetConfig.prefetch=true"):
+            SIDSetTrainDataset(root, "validation", transform=None, max_images=2)
+        marker = root / "_sidset_train" / ".complete"
+        good = marker.read_text()
+        marker.unlink()
+        with raises(RuntimeError, "DatasetConfig.prefetch=true"):
+            SIDSetTrainDataset(root, "train", transform=None)
+        assert len(SIDSetTrainDataset(root, "train", transform=lambda im: im, max_images=2)) == 6
+        marker.write_text(json.dumps({c: 99 for c in CLASSES}))
+        with raises(RuntimeError, "incomplete"):
+            SIDSetTrainDataset(root, "train", transform=None)
+        marker.write_text(good)
+        assert len(SIDSetTrainDataset(root, "train", transform=lambda im: im)) == 9
     hf = "== HF datasets decoding" if HFImage is not None else "(HF datasets not installed: decoding parity skipped)"
     print(f"    {len(ds)} items in class / name order, labels = folder ids, max_images=2 -> {len(small)}; pixels {hf}")
 

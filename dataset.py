@@ -3399,16 +3399,33 @@ class SIDSetTrainDataset(Dataset):
     """SID-Set ``train`` / ``validation`` (MoE-JEPA's training data) from the tree :meth:`SIDSetDataset.prepare_split`
     lays out: ``<root>/_sidset_{split}/{real,full_synthetic,tampered}/*``, classes in that order, file names sorted within
     a class. An item is ``(transform(PIL RGB image), class, class)``: label and folder id are both the three-way class
-    (0 real, 1 full_synthetic, 2 tampered). ``max_images`` keeps the first N files per class (smoke runs)."""
+    (0 real, 1 full_synthetic, 2 tampered). ``max_images`` keeps the first N files per class (smoke runs). Without
+    ``max_images`` the tree must carry prepare_split's ``.complete`` marker with matching per-class counts; otherwise (or
+    when the tree is missing) a RuntimeError says to run once with ``DatasetConfig.prefetch=true``."""
 
     def __init__(self, root_dir, split, transform, max_images=None):
         super().__init__()
         if split not in ("train", "validation"):
             raise ValueError(f"SIDSetTrainDataset: split must be 'train' or 'validation', got {split!r}")
         split_dir = Path(root_dir) / f"_sidset_{split}"
+        hint = (f"run once with DatasetConfig.prefetch=true (SIDSetDataset.prepare_split lays the {split} split out "
+                f"under {split_dir})")
+        if not all((split_dir / c).is_dir() for c in SIDSetDataset.classes):
+            raise RuntimeError(f"SID-Set {split}: the image tree {split_dir} is missing; {hint}")
+        found = {c: _sidset_files(split_dir / c) for c in SIDSetDataset.classes}
+        if not max_images:
+            # a full run needs the complete tree: prepare_split writes ``.complete`` (per-class counts) last
+            try:
+                counts = json.loads((split_dir / ".complete").read_text())
+            except (OSError, ValueError):
+                counts = None
+            if counts != {c: len(names) for c, names in found.items()}:
+                raise RuntimeError(f"SID-Set {split}: {split_dir} is incomplete (no valid .complete marker, or its "
+                                   f"per-class counts {counts} differ from the files found "
+                                   f"{ {c: len(n) for c, n in found.items()} }); {hint}")
         self.samples = []
         for label, c in enumerate(SIDSetDataset.classes):
-            names = _sidset_files(split_dir / c)
+            names = found[c]
             if max_images:
                 names = names[:int(max_images)]
             self.samples += [(split_dir / c / name, label) for name in names]
