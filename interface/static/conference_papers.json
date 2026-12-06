@@ -1,6 +1,6 @@
 {
  "source": "docs/CONFERENCE_PAPERS.md",
- "last_updated": "2026-11-18",
+ "last_updated": "2026-12-06",
  "venues": [
   "CVPR",
   "ICCV",
@@ -971,6 +971,21 @@
   {
    "venue": "ECCV",
    "year": 2026,
+   "title": "Asymmetric Anchoring: Opening the Black Box of MLLMs for Forgery Detection",
+   "authors": "Zhiqiang Yang et al.",
+   "paper": "https://eccv.ecva.net/virtual/2026/poster/5294",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization",
+    "MLLM"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ECCV",
+   "year": 2026,
    "title": "Beyond Artifacts: Real-Centric Envelope Modeling for Reliable AI-Generated Image Detection",
    "authors": "Ruiqi Liu et al.",
    "paper": "https://eccv.ecva.net/virtual/2026/poster/3942",
@@ -984,6 +999,20 @@
   {
    "venue": "ECCV",
    "year": 2026,
+   "title": "Code-in-the-Loop Forensics: Agentic Tool Use for Image Forgery Detection",
+   "authors": "Fanrui Zhang et al.",
+   "paper": "https://eccv.ecva.net/virtual/2026/poster/5823",
+   "arxiv": "https://arxiv.org/abs/2512.16300",
+   "code": "https://github.com/zfr00/ForenAgent",
+   "tags": [
+    "Image",
+    "MLLM"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ECCV",
+   "year": 2026,
    "title": "FAIR: Feature-Augmented Implicit Regularization for AI-generated Fake Image Detection",
    "authors": "Md Redwanul Haque et al.",
    "paper": "https://eccv.ecva.net/virtual/2026/poster/5812",
@@ -991,6 +1020,22 @@
    "code": null,
    "tags": [
     "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ECCV",
+   "year": 2026,
+   "title": "From Masks to Pixels and Meaning: A New Taxonomy, Benchmark and Metrics for VLM Image Tampering",
+   "authors": "Xinyi Shang et al.",
+   "paper": "https://eccv.ecva.net/virtual/2026/poster/4738",
+   "arxiv": "https://arxiv.org/abs/2603.20193",
+   "code": "https://github.com/VILA-Lab/PIXAR",
+   "tags": [
+    "Image",
+    "Benchmark",
+    "Localization",
+    "MLLM"
    ],
    "synthscope": false
   },
@@ -1013,10 +1058,23 @@
    "title": "LoRC: Detecting AI-Generated Images via Low-Rank Collapse in the Semantic-Residual Space",
    "authors": "Haozhen Yan et al.",
    "paper": "https://eccv.ecva.net/virtual/2026/poster/5654",
-   "arxiv": null,
+   "arxiv": "https://arxiv.org/abs/2608.20882",
    "code": null,
    "tags": [
     "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ECCV",
+   "year": 2026,
+   "title": "Preserving Knowledge across Space and Time for Continual Video Deepfake Detection",
+   "authors": "Taehoon Kim et al.",
+   "paper": "https://eccv.ecva.net/virtual/2026/poster/4132",
+   "arxiv": "https://arxiv.org/abs/2609.03446",
+   "code": "https://github.com/rama0126/MSFD",
+   "tags": [
+    "Video"
    ],
    "synthscope": false
   },
@@ -1086,6 +1144,21 @@
     "Video"
    ],
    "synthscope": true
+  },
+  {
+   "venue": "ECCV",
+   "year": 2026,
+   "title": "Trustworthy Image Authentication using Forensic Knowledge Graphs",
+   "authors": "Tai Nguyen et al.",
+   "paper": "https://eccv.ecva.net/virtual/2026/poster/3521",
+   "arxiv": "https://arxiv.org/abs/2606.23917",
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization",
+    "MLLM"
+   ],
+   "synthscope": false
   },
   {
    "venue": "ECCV",
@@ -1340,6 +1413,21 @@
    "code": null,
    "tags": [
     "Video"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "NeurIPS",
+   "year": 2026,
+   "title": "MLLM-Edit: Benchmarking Image Forgery Detection and Localization under MLLM-based Editing",
+   "authors": "Zeqin Yu et al.",
+   "paper": "https://neurips.cc/virtual/2026/poster/139518",
+   "arxiv": "https://arxiv.org/abs/2612.04811",
+   "code": "https://github.com/ZeqinYu/MLLM-Edit",
+   "tags": [
+    "Image",
+    "Benchmark",
+    "Localization"
    ],
    "synthscope": false
   },
@@ -2203,7 +2291,7 @@
    "authors": "Menyanshu Zhou et al.",
    "paper": "https://proceedings.mlr.press/v306/zhou26bt.html",
    "arxiv": "https://arxiv.org/abs/2606.07034",
-   "code": null,
+   "code": "https://github.com/EthanAdamm/FORENSICCONCEPT",
    "tags": [
     "Image"
    ],
@@ -2893,6 +2981,21 @@
   {
    "venue": "ACM MM",
    "year": 2026,
+   "title": "Agentic Tool-Augmented Reasoning for Explainable Image Forgery Detection",
+   "authors": "Zhiya Tan et al.",
+   "paper": "https://dl.acm.org/doi/10.1145/3767308.3836203",
+   "arxiv": "https://arxiv.org/abs/2609.39066",
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization",
+    "MLLM"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ACM MM",
+   "year": 2026,
    "title": "AGIDefect-4K: A Richly Annotated Dataset for AI-Generated Image Defect Detection, Localization and Explanation",
    "authors": "Xiangfei Sheng et al.",
    "paper": "https://dl.acm.org/doi/10.1145/3767308.3838634",
@@ -2930,6 +3033,20 @@
    "code": null,
    "tags": [
     "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ACM MM",
+   "year": 2026,
+   "title": "Bridging the Micro-Macro Gap: Frequency-Aware Semantic Alignment for Image Manipulation Localization",
+   "authors": "Xiaojie Liang et al.",
+   "paper": "https://dl.acm.org/doi/10.1145/3767308.3836077",
+   "arxiv": "https://arxiv.org/abs/2604.12341",
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization"
    ],
    "synthscope": false
   },
@@ -3001,6 +3118,20 @@
    "tags": [
     "Video",
     "Benchmark"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ACM MM",
+   "year": 2026,
+   "title": "HexMIL: Hierarchical Attention MIL for Ante-Hoc Explainable Detection of AI-Manipulated CT Volumes",
+   "authors": "Orazio Pontorno et al.",
+   "paper": "https://dl.acm.org/doi/10.1145/3767308.3836040",
+   "arxiv": "https://arxiv.org/abs/2608.05101",
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization"
    ],
    "synthscope": false
   },
@@ -3101,6 +3232,19 @@
   {
    "venue": "ACM MM",
    "year": 2026,
+   "title": "SAFER: Sequential Adaptive Forensic Evidence Reasoning for Generalizable Visual Forensics",
+   "authors": "Jiafeng Li et al.",
+   "paper": "https://dl.acm.org/doi/10.1145/3767308.3835626",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ACM MM",
+   "year": 2026,
    "title": "Smoothing the Semantic Landscape: Generalizable AI-Generated Image Detection via Text-Induced Flatness",
    "authors": "Qinghui He et al.",
    "paper": "https://dl.acm.org/doi/10.1145/3767308.3836264",
@@ -3121,6 +3265,21 @@
    "code": null,
    "tags": [
     "Video"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "ACM MM",
+   "year": 2026,
+   "title": "SurFITR: A Dataset for Surveillance Image Forgery Detection and Localisation",
+   "authors": "Qizhou Wang et al.",
+   "paper": "https://dl.acm.org/doi/10.1145/3767308.3838668",
+   "arxiv": "https://arxiv.org/abs/2604.07101",
+   "code": null,
+   "tags": [
+    "Image",
+    "Benchmark",
+    "Localization"
    ],
    "synthscope": false
   },
@@ -3358,6 +3517,117 @@
   },
   {
    "venue": "WACV",
+   "year": 2027,
+   "title": "AI-Generated Image Detectors Exploit Global Artifacts: Evidence from Inpainting Exchange",
+   "authors": "Elif Nebioglu et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/1968",
+   "arxiv": "https://arxiv.org/abs/2602.00192",
+   "code": "https://github.com/emirhanbilgic/INP-X",
+   "tags": [
+    "Image",
+    "Benchmark"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "Autonomous and Self-Adaptive AI-Generated Image Identification Systems",
+   "authors": "Aref Azizpour et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/1996",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "CC-PNR: Class-Conditional Phase-Noise Recovery for Generalizable AI-Generated Image Detection",
+   "authors": "Seungjun Yoon et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/1912",
+   "arxiv": null,
+   "code": "https://github.com/ysj926/CC-PNR_WACV_2027",
+   "tags": [
+    "Image"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "DF26: We Cannot Tell Fake From Real Anymore",
+   "authors": "Severyn Shykula et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/2382",
+   "arxiv": "https://arxiv.org/abs/2609.07369",
+   "code": null,
+   "tags": [
+    "Video",
+    "Benchmark"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "Dinocular: Manipulation Localization by Attention-Guided Feature Clustering",
+   "authors": "Jake Lomando et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/1715",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image",
+    "Localization"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "FoodClaim: A Benchmark for Detecting Generated and Manipulated Food Defects",
+   "authors": "Ahmad Javed et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/2678",
+   "arxiv": null,
+   "code": "https://github.com/ahmadjaved97/FoodClaim",
+   "tags": [
+    "Image",
+    "Benchmark"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "Generalizable AI-Generated Image Detection with Embedding-Space Explanations",
+   "authors": "Nikos Giakoumoglou et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/2236",
+   "arxiv": "https://arxiv.org/abs/2611.04111",
+   "code": null,
+   "tags": [
+    "Image",
+    "MLLM"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
+   "year": 2027,
+   "title": "MMS-Inpaint: A Multi-Level Semantic Mask Inpainting Benchmark for Image Forgery Detection and Localization",
+   "authors": "Yuqian Zheng et al.",
+   "paper": "https://wacv.thecvf.com/virtual/2027/poster/2168",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image",
+    "Benchmark",
+    "Localization"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "WACV",
    "year": 2026,
    "title": "ExDDV: A New Dataset for Explainable Deepfake Detection in Video",
    "authors": "Vlad Hondru et al.",
@@ -3567,6 +3837,19 @@
    "tags": [
     "Video",
     "MLLM"
+   ],
+   "synthscope": false
+  },
+  {
+   "venue": "IJCV",
+   "year": 2026,
+   "title": "PiD-Ada: Generalized AI-Generated Image Detection Framework Guided by Pixelwise Decomposition Residuals",
+   "authors": "Xinghe Fu et al.",
+   "paper": "https://link.springer.com/article/10.1007/s11263-026-03116-3",
+   "arxiv": null,
+   "code": null,
+   "tags": [
+    "Image"
    ],
    "synthscope": false
   },

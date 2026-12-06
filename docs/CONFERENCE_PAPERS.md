@@ -2,7 +2,7 @@
 
 *Top-tier conference and journal papers on detecting AI-generated images and videos, verified and grouped by venue.*
 
-> **Last updated: 2026-11-18** · 264 papers · updated monthly · part of [SynthScope](../README.md)
+> **Last updated: 2026-12-06** · 284 papers · updated monthly · part of [SynthScope](../README.md)
 
 A curated list of peer-reviewed papers on detecting **AI-generated images and videos**, grouped by venue and year (in the style of [Awesome Industrial Anomaly Detection](https://github.com/M-3LAB/awesome-industrial-anomaly-detection)). It covers generalizable detectors, localization, explainable and MLLM-based detection, and benchmarks/datasets, from 2020 on. Face-swap-only deepfake detection, generation, watermarking-only and attribution-only papers are out of scope.
 
@@ -14,22 +14,22 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 
 ## Overview
 
-| Venue | 2026 | 2025 | 2024 | 2023 | 2022 | 2021 | 2020 | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [CVPR](#cvpr) | 28 | 16 | 5 | 3 | 1 | 1 | 2 | 56 |
-| [ICCV](#iccv) | · | 13 | · | 1 | · | · | · | 14 |
-| [ECCV](#eccv) | 10 | · | 3 | · | 3 | · | 1 | 17 |
-| [NeurIPS](#neurips) | 23 | 17 | 3 | 2 | · | · | 1 | 46 |
-| [ICLR](#iclr) | 11 | 5 | · | · | · | · | · | 16 |
-| [ICML](#icml) | 24 | 6 | 1 | · | · | · | 2 | 33 |
-| [AAAI](#aaai) | 16 | 6 | 1 | · | 1 | · | · | 24 |
-| [IJCAI](#ijcai) | 2 | 2 | · | 1 | · | 1 | 1 | 7 |
-| [ACM MM](#acm-mm) | 17 | 13 | 2 | · | · | · | · | 32 |
-| [KDD](#kdd) | 1 | 1 | · | · | · | · | · | 2 |
-| [WACV](#wacv) | 4 | 2 | 3 | 2 | 1 | · | · | 12 |
-| [TPAMI](#journals) | 3 | · | · | · | · | · | · | 3 |
-| [IJCV](#journals) | 1 | 1 | · | · | · | · | · | 2 |
-| **Total** | **140** | **82** | **18** | **9** | **6** | **2** | **7** | **264** |
+| Venue | 2027 | 2026 | 2025 | 2024 | 2023 | 2022 | 2021 | 2020 | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [CVPR](#cvpr) | · | 28 | 16 | 5 | 3 | 1 | 1 | 2 | 56 |
+| [ICCV](#iccv) | · | · | 13 | · | 1 | · | · | · | 14 |
+| [ECCV](#eccv) | · | 15 | · | 3 | · | 3 | · | 1 | 22 |
+| [NeurIPS](#neurips) | · | 24 | 17 | 3 | 2 | · | · | 1 | 47 |
+| [ICLR](#iclr) | · | 11 | 5 | · | · | · | · | · | 16 |
+| [ICML](#icml) | · | 24 | 6 | 1 | · | · | · | 2 | 33 |
+| [AAAI](#aaai) | · | 16 | 6 | 1 | · | 1 | · | · | 24 |
+| [IJCAI](#ijcai) | · | 2 | 2 | · | 1 | · | 1 | 1 | 7 |
+| [ACM MM](#acm-mm) | · | 22 | 13 | 2 | · | · | · | · | 37 |
+| [KDD](#kdd) | · | 1 | 1 | · | · | · | · | · | 2 |
+| [WACV](#wacv) | 8 | 4 | 2 | 3 | 2 | 1 | · | · | 20 |
+| [TPAMI](#journals) | · | 3 | · | · | · | · | · | · | 3 |
+| [IJCV](#journals) | · | 2 | 1 | · | · | · | · | · | 3 |
+| **Total** | **8** | **152** | **82** | **18** | **9** | **6** | **2** | **7** | **284** |
 
 ## CVPR
 
@@ -136,15 +136,20 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 
 ### ECCV 2026
 
+- **Asymmetric Anchoring: Opening the Black Box of MLLMs for Forgery Detection** · Zhiqiang Yang et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5294) · `Image` `Localization` `MLLM`
 - **Beyond Artifacts: Real-Centric Envelope Modeling for Reliable AI-Generated Image Detection** · Ruiqi Liu et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/3942) · [[arXiv]](https://arxiv.org/abs/2512.20937) · [[code]](https://github.com/handsome-rich/REM) · `Image`
+- **Code-in-the-Loop Forensics: Agentic Tool Use for Image Forgery Detection** · Fanrui Zhang et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5823) · [[arXiv]](https://arxiv.org/abs/2512.16300) · [[code]](https://github.com/zfr00/ForenAgent) · `Image` `MLLM`
 - **FAIR: Feature-Augmented Implicit Regularization for AI-generated Fake Image Detection** · Md Redwanul Haque et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5812) · [[arXiv]](https://arxiv.org/abs/2607.22087) · `Image`
+- **From Masks to Pixels and Meaning: A New Taxonomy, Benchmark and Metrics for VLM Image Tampering** · Xinyi Shang et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/4738) · [[arXiv]](https://arxiv.org/abs/2603.20193) · [[code]](https://github.com/VILA-Lab/PIXAR) · `Image` `Benchmark` `Localization` `MLLM`
 - **GLARE: Towards Generalizable Detection of Latent Diffusion Images with Global-Local Reconstruction Error** · Jiangtao Yan et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/4623) · `Image`
-- **LoRC: Detecting AI-Generated Images via Low-Rank Collapse in the Semantic-Residual Space** · Haozhen Yan et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5654) · `Image`
+- **LoRC: Detecting AI-Generated Images via Low-Rank Collapse in the Semantic-Residual Space** · Haozhen Yan et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5654) · [[arXiv]](https://arxiv.org/abs/2608.20882) · `Image`
+- **Preserving Knowledge across Space and Time for Continual Video Deepfake Detection** · Taehoon Kim et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/4132) · [[arXiv]](https://arxiv.org/abs/2609.03446) · [[code]](https://github.com/rama0126/MSFD) · `Video`
 - **Prior-Conditioned Gaussian Discriminants for Generalizable AI-generated Image Detection** · Shashank Kotyan et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5771) · [[arXiv]](https://arxiv.org/abs/2608.18523) · `Image`
 - **REVEAL: Reasoning-Enhanced Forensic Evidence Analysis for Explainable AI-Generated Image Detection** · Huangsen Cao et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5044) · [[arXiv]](https://arxiv.org/abs/2511.23158) · `Image` `MLLM`
 - **Revisiting Deepfake Detection: BCNet for Robust Generalization Beyond Semantic Dependence** · Jian Yang et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5201) · `Image`
 - **SafeGuard: A Multi-Agent Perception-Reasoning Framework for Social-Risk AI-Generated Video Detection** · Wenlin Wu et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/4333) · [[arXiv]](https://arxiv.org/abs/2607.03069) · [[code]](https://github.com/williamw99/SafeGuard) · `Video` `MLLM`
 - **SPLIT: Training-Free AI-Generated and Partially Edited Video Detection via Spatial Patch‑Level Incoherence and Temporal Roughness** · Jongyeop Hyun et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5677) · [[arXiv]](https://arxiv.org/abs/2607.02886) · [[code]](https://github.com/mldljyh/SPLIT) · `Video` · ✅
+- **Trustworthy Image Authentication using Forensic Knowledge Graphs** · Tai Nguyen et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/3521) · [[arXiv]](https://arxiv.org/abs/2606.23917) · `Image` `Localization` `MLLM`
 - **UC-VLM: Consistency-Driven Learning for AI-Generated Image Detection with Vision-Language Large Models** · Lei Tan et al. · [[paper]](https://eccv.ecva.net/virtual/2026/poster/5204) · [[arXiv]](https://arxiv.org/abs/2608.15238) · `Image` `MLLM`
 
 ### ECCV 2024
@@ -178,6 +183,7 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 - **ManipShield: A Unified Framework for Image Manipulation Detection, Localization and Explanation** · Zitong Xu et al. · [[paper]](https://openreview.net/forum?id=umrmVI1xvK) · [[arXiv]](https://arxiv.org/abs/2511.14259) · [[code]](https://github.com/IntMeGroup/ManipShield) · `Image` `Benchmark` `Localization` `MLLM`
 - **MIRROR: Manifold Ideal Reference ReconstructOR for AI-Generated Image Detection** · Ruiqi Liu et al. · [[paper]](https://openreview.net/forum?id=rNJxI4kA0N) · `Image` · ✅
 - **MixForensics: Blend Before You Encode for Generalizable AI-Generated Video Detection** · Ruiqi Liu et al. · [[paper]](https://openreview.net/forum?id=BzzvL3RHzi) · `Video`
+- **MLLM-Edit: Benchmarking Image Forgery Detection and Localization under MLLM-based Editing** · Zeqin Yu et al. · [[paper]](https://neurips.cc/virtual/2026/poster/139518) · [[arXiv]](https://arxiv.org/abs/2612.04811) · [[code]](https://github.com/ZeqinYu/MLLM-Edit) · `Image` `Benchmark` `Localization`
 - **Post-hoc Selective Classification for Reliable Synthetic Image Detection** · Kaixiang Zheng et al. · [[paper]](https://openreview.net/forum?id=WYncw2up3x) · [[arXiv]](https://arxiv.org/abs/2605.08574) · `Image`
 - **Rethinking the Readout: Unlocking Video Backbones for AI-Generated Video Detection** · Manni Cui et al. · [[paper]](https://openreview.net/forum?id=rXN1Faijz6) · [[arXiv]](https://arxiv.org/abs/2607.15321) · [[code]](https://github.com/manic-cui/Rethinking-the-readout) · `Video`
 - **SAGE: Semantic-Anchor-Guided Embedding for Generalized AI-Generated Image Detection** · Seongho Kim et al. · [[paper]](https://openreview.net/forum?id=sCLdMcBvzN) · `Image`
@@ -266,7 +272,7 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 - **Explainable Forensics of Manipulated Segments in Untrimmed Long Videos** · Yue Feng et al. · [[paper]](https://proceedings.mlr.press/v306/feng26g.html) · [[arXiv]](https://arxiv.org/abs/2606.02402) · `Video` `Benchmark` `Localization` `MLLM`
 - **FakeWorld 1.0: An Omni-modal Benchmark for Fake Media and Content** · Yifeng Gao et al. · [[paper]](https://proceedings.mlr.press/v306/gao26g.html) · `Image` `Video` `Benchmark`
 - **Fleet: Few Shots Lead Effective AI-generated Image Detection** · Jiaan Wang et al. · [[paper]](https://proceedings.mlr.press/v306/wang26eo.html) · [[arXiv]](https://arxiv.org/abs/2606.31082) · [[code]](https://github.com/ICTMCG/Fleet) · `Image` `Benchmark`
-- **ForensicConcept: Transferable Forensic Concepts for AIGI Detection** · Menyanshu Zhou et al. · [[paper]](https://proceedings.mlr.press/v306/zhou26bt.html) · [[arXiv]](https://arxiv.org/abs/2606.07034) · `Image`
+- **ForensicConcept: Transferable Forensic Concepts for AIGI Detection** · Menyanshu Zhou et al. · [[paper]](https://proceedings.mlr.press/v306/zhou26bt.html) · [[arXiv]](https://arxiv.org/abs/2606.07034) · [[code]](https://github.com/EthanAdamm/FORENSICCONCEPT) · `Image`
 - **GenShield: Unified Detection and Artifact Correction for AI-Generated Images** · Zhipei Xu et al. · [[paper]](https://proceedings.mlr.press/v306/xu26cl.html) · [[arXiv]](https://arxiv.org/abs/2605.16122) · [[code]](https://github.com/zhipeixu/GenShield) · `Image` `MLLM`
 - **Hermes: An Evidence-Driven Agentic Framework for Trustworthy and Explainable AI-Generated Video Detection** · Shuaibo Li et al. · [[paper]](https://proceedings.mlr.press/v306/li26be.html) · `Video` `MLLM`
 - **OmniAID: Decoupling Semantics and Artifacts for Universal AI-Generated Image Detection in the Wild** · Yuncheng Guo et al. · [[paper]](https://proceedings.mlr.press/v306/guo26ag.html) · [[arXiv]](https://arxiv.org/abs/2511.08423) · [[code]](https://github.com/yunncheng/OmniAID) · `Image` · ✅
@@ -363,14 +369,17 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 
 ### ACM MM 2026
 
+- **Agentic Tool-Augmented Reasoning for Explainable Image Forgery Detection** · Zhiya Tan et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836203) · [[arXiv]](https://arxiv.org/abs/2609.39066) · `Image` `Localization` `MLLM`
 - **AGIDefect-4K: A Richly Annotated Dataset for AI-Generated Image Defect Detection, Localization and Explanation** · Xiangfei Sheng et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3838634) · [[arXiv]](https://arxiv.org/abs/2608.20713) · [[code]](https://github.com/sxfly99/AGIDefect-4K) · `Image` `Benchmark` `Localization` `MLLM`
 - **Align, Don't Blend: Orthogonal Supervision Disentanglement As the Key to Generalizable AI-Generated Image Detection** · Ruoxin Chen et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836274) · [[code]](https://github.com/GzZning/Align-Dont-Blend) · `Image` `MLLM` · ✅
 - **Anchor-Regularized Adaptation for Generalizable AI-Generated Image Detection with DINOv3** · Hyeongjun Choi et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836598) · [[arXiv]](https://arxiv.org/abs/2608.15196) · `Image`
+- **Bridging the Micro-Macro Gap: Frequency-Aware Semantic Alignment for Image Manipulation Localization** · Xiaojie Liang et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836077) · [[arXiv]](https://arxiv.org/abs/2604.12341) · `Image` `Localization`
 - **DDL: A Large-Scale Dataset for Deepfake Detection and Localization in Diversified Real-World Scenarios** · Changtao Miao et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3838639) · [[arXiv]](https://arxiv.org/abs/2506.23292) · `Image` `Benchmark` `Localization`
 - **Defake-o3: From Speculative Rationales to Verifiable Evidence for Explainable AIGI Detection** · Bowen Deng et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835683) · [[arXiv]](https://arxiv.org/abs/2608.16259) · `Image` `MLLM`
 - **Deviating from Real and Aligning with Fake: An Asymmetric Evidence Comparison for RAG-based AI-Generated Image Detection** · WeiXu Zhang et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835836) · `Image` `MLLM`
 - **DVAR: Adversarial Multi-Agent Debate for Video Authenticity Detection** · Hongyuan Qi et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836490) · [[arXiv]](https://arxiv.org/abs/2604.16987) · `Video` `MLLM`
 - **From Cheap Fakes to Pure Synthesis: Addressing the New Era of T2V Fake News Videos** · Yifeng Luo et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836334) · [[arXiv]](https://arxiv.org/abs/2608.06732) · `Video` `Benchmark`
+- **HexMIL: Hierarchical Attention MIL for Ante-Hoc Explainable Detection of AI-Manipulated CT Volumes** · Orazio Pontorno et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836040) · [[arXiv]](https://arxiv.org/abs/2608.05101) · `Image` `Localization`
 - **HydraPrompt: An Adaptive and Asymmetric Framework of Vision-Language Models for Synthetic Image Detection** · Senyuan Shi et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836508) · [[arXiv]](https://arxiv.org/abs/2605.26421) · `Image`
 - **LaP-Forensics: Latent-Pixel Consistency Guided Multimodal Reasoning for Deepfake Detection** · Can Wang et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836367) · [[arXiv]](https://arxiv.org/abs/2607.25962) · `Image` `Localization` `MLLM`
 - **Learning to Falsify: Hierarchical Multiple Instance Learning for High Resolution AI-Generated Image Detection** · Haoran Chen et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836365) · [[arXiv]](https://arxiv.org/abs/2611.04529) · [[code]](https://github.com/HuiGuanLab/LTF) · `Image` · ✅
@@ -378,8 +387,10 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 - **MARE: Multimodal Alignment and Reinforcement for Explainable Deepfake Detection via Vision-Language Models** · Wenbo Xu et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835666) · [[arXiv]](https://arxiv.org/abs/2601.20433) · `Image` `MLLM`
 - **Mind the Rift: Cross-Scale Coupling Mismatch for AI-Generated Video Detection** · Siyu Li et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835693) · [[arXiv]](https://arxiv.org/abs/2609.00742) · [[code]](https://github.com/Litsay/RIFT) · `Video`
 - **REPSR: Reconstruction Error Phase Structure Response for AI-Generated Image Detection** · Guochang Li · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836542) · `Image`
+- **SAFER: Sequential Adaptive Forensic Evidence Reasoning for Generalizable Visual Forensics** · Jiafeng Li et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835626) · `Image`
 - **Smoothing the Semantic Landscape: Generalizable AI-Generated Image Detection via Text-Induced Flatness** · Qinghui He et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3836264) · `Image`
 - **SphereVideo: Prototype-anchored Hyperspherical Boundary for Continual AI-generated Video Detection** · Fei Li et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3835218) · [[arXiv]](https://arxiv.org/abs/2608.01334) · `Video`
+- **SurFITR: A Dataset for Surveillance Image Forgery Detection and Localisation** · Qizhou Wang et al. · [[paper]](https://dl.acm.org/doi/10.1145/3767308.3838668) · [[arXiv]](https://arxiv.org/abs/2604.07101) · `Image` `Benchmark` `Localization`
 
 ### ACM MM 2025
 
@@ -413,6 +424,17 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 - **Improving Synthetic Image Detection Towards Generalization: An Image Transformation Perspective** · Ouxiang Li et al. · [[paper]](https://dl.acm.org/doi/10.1145/3690624.3709392) · [[arXiv]](https://arxiv.org/abs/2408.06741) · [[code]](https://github.com/Ouxiang-Li/SAFE) · `Image` · ✅
 
 ## WACV
+
+### WACV 2027
+
+- **AI-Generated Image Detectors Exploit Global Artifacts: Evidence from Inpainting Exchange** · Elif Nebioglu et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/1968) · [[arXiv]](https://arxiv.org/abs/2602.00192) · [[code]](https://github.com/emirhanbilgic/INP-X) · `Image` `Benchmark`
+- **Autonomous and Self-Adaptive AI-Generated Image Identification Systems** · Aref Azizpour et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/1996) · `Image`
+- **CC-PNR: Class-Conditional Phase-Noise Recovery for Generalizable AI-Generated Image Detection** · Seungjun Yoon et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/1912) · [[code]](https://github.com/ysj926/CC-PNR_WACV_2027) · `Image`
+- **DF26: We Cannot Tell Fake From Real Anymore** · Severyn Shykula et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/2382) · [[arXiv]](https://arxiv.org/abs/2609.07369) · `Video` `Benchmark`
+- **Dinocular: Manipulation Localization by Attention-Guided Feature Clustering** · Jake Lomando et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/1715) · `Image` `Localization`
+- **FoodClaim: A Benchmark for Detecting Generated and Manipulated Food Defects** · Ahmad Javed et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/2678) · [[code]](https://github.com/ahmadjaved97/FoodClaim) · `Image` `Benchmark`
+- **Generalizable AI-Generated Image Detection with Embedding-Space Explanations** · Nikos Giakoumoglou et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/2236) · [[arXiv]](https://arxiv.org/abs/2611.04111) · `Image` `MLLM`
+- **MMS-Inpaint: A Multi-Level Semantic Mask Inpainting Benchmark for Image Forgery Detection and Localization** · Yuqian Zheng et al. · [[paper]](https://wacv.thecvf.com/virtual/2027/poster/2168) · `Image` `Benchmark` `Localization`
 
 ### WACV 2026
 
@@ -452,6 +474,7 @@ Missing a paper? Open a pull request that adds it in this format, with its offic
 ### IJCV 2026
 
 - **AvatarShield: Visual Reinforcement Learning for Human-Centric Synthetic Video Detection** · Zhipei Xu et al. · [[paper]](https://link.springer.com/article/10.1007/s11263-026-02954-5) · [[arXiv]](https://arxiv.org/abs/2505.15173) · `Video` `MLLM`
+- **PiD-Ada: Generalized AI-Generated Image Detection Framework Guided by Pixelwise Decomposition Residuals** · Xinghe Fu et al. · [[paper]](https://link.springer.com/article/10.1007/s11263-026-03116-3) · `Image`
 
 ### IJCV 2025
 
